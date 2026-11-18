@@ -1,4 +1,4 @@
-# Propuesta de Proyecto Final: StudyTrack
+# Propuesta de Proyecto Final: TO-DO
 
 **Curso:** Programación Avanzada
 **Tipo de proyecto:** Sistema de gestión (aplicación web local con Flask)
@@ -40,8 +40,8 @@
 ## 3. Modelo de datos (SQLAlchemy / SQLite)
 
 - **Materia:** id, nombre, créditos, información técnica, nombre/correo/horario del profesor.
-- **Tarea:** id, materia_id (FK), título, descripción, fecha_límite, estado (pendiente / en progreso / completada), dificultad (baja / media / alta), fecha_creación, fecha_completada.
-- **Recurso** (extra): id, tarea_id (FK), tipo (archivo / ruta / enlace), valor.
+- **Tarea:** id, materia_id, título, descripción, fecha_límite, estado (pendiente / en progreso / completada), dificultad (baja / media / alta), fecha_creación, fecha_completada.
+- **Recurso** (extra): id, tarea_id, tipo (archivo / ruta / enlace), valor.
 
 Relaciones: Materia 1—N Tarea y Tarea 1—N Recurso. Si se desea separar al profesor, puede ser una entidad **Profesor** (1—N con Materia).
 
