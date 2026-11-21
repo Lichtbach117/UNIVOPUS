@@ -82,7 +82,7 @@ Arquitectura en **capas**, con los siguientes patrones:
 ## 6. Estructura sugerida del repositorio
 
 ```
-studytrack/
+Proyecto_Final/
 ├── app/
 │   ├── components/      (modelos: Materia, Tarea, Recurso)
 │   ├── business_logic/  (servicios, estrategias)
