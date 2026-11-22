@@ -33,3 +33,14 @@ class Materia:
             json.dump(materias, f, ensure_ascii=False, indent=4)
 
         return nueva_materia
+
+    @staticmethod
+    def leer_materia():
+        """Retorna la lista de materias almacenadas en el archivo JSON."""
+        if os.path.exists(Materia.RUTA_COMPLETA):
+            try:
+                with open(Materia.RUTA_COMPLETA, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except json.JSONDecodeError:
+                return []
+        return []
