@@ -1,46 +1,46 @@
-import json
-import os
+"""Entidad Materia, que se guarda en un archivo JSON."""
+from dataclasses import asdict, dataclass, fields
 
 
+@dataclass
 class Materia:
-    RUTA_MATERIA = os.path.join("app", "Base_datos")
-    RUTA_COMPLETA = os.path.join(RUTA_MATERIA, "materia.json")
+    """Una materia del semestre con su información clave.
 
-    def __init__(self, nombre):
-        self.nombre = nombre
+    Attributes:
+        nombre (str): nombre de la materia.
+        creditos (int): número de créditos académicos.
+        info_tecnica (str): información técnica (temas, herramientas, metodología de evaluación).
+        profesor_nombre (str): nombre del profesor.
+        profesor_correo (str): correo de contacto del profesor.
+        id (int | None): identificador único; lo asigna el repositorio al guardar.
+    """
 
-    @staticmethod
-    def añadir_materia(nombre: str):
-        """Añade una materia guardándola en un archivo JSON."""
-        if not nombre or not nombre.strip():
-            raise ValueError("El nombre de la materia no puede estar vacío.")
+    nombre: str
+    creditos: int = 0
+    info_tecnica: str = ""
+    profesor_nombre: str = ""
+    profesor_correo: str = ""
+    id: int | None = None
 
-        os.makedirs(Materia.RUTA_MATERIA, exist_ok=True)
+    def a_dict(self) -> dict:
+        """Convierte la materia en un diccionario listo para guardarse como JSON.
 
-        nueva_materia = {"nombre": nombre.strip()}
+        Returns:
+            dict: los campos de la materia con sus valores.
+        """
+        return asdict(self)
 
-        materias = []
-        if os.path.exists(Materia.RUTA_COMPLETA):
-            try:
-                with open(Materia.RUTA_COMPLETA, "r", encoding="utf-8") as f:
-                    materias = json.load(f)
-            except json.JSONDecodeError:
-                materias = []
+    @classmethod
+    def desde_dict(cls, datos: dict) -> "Materia":
+        """Construye una materia a partir de un diccionario leído del JSON.
 
-        materias.append(nueva_materia)
+        Ignora las llaves desconocidas, así un archivo con campos de más no rompe la lectura.
 
-        with open(Materia.RUTA_COMPLETA, "w", encoding="utf-8") as f:
-            json.dump(materias, f, ensure_ascii=False, indent=4)
+        Args:
+            datos (dict): diccionario con los campos de la materia.
 
-        return nueva_materia
-
-    @staticmethod
-    def leer_materia():
-        """Retorna la lista de materias almacenadas en el archivo JSON."""
-        if os.path.exists(Materia.RUTA_COMPLETA):
-            try:
-                with open(Materia.RUTA_COMPLETA, "r", encoding="utf-8") as f:
-                    return json.load(f)
-            except json.JSONDecodeError:
-                return []
-        return []
+        Returns:
+            Materia: la materia reconstruida.
+        """
+        campos = {campo.name for campo in fields(cls)}
+        return cls(**{clave: valor for clave, valor in datos.items() if clave in campos})
