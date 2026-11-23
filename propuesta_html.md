@@ -1,7 +1,7 @@
 0. Login de usuario (opcional)
 
 1. una barra lateral de funciones
-    a. la home, que muestre las tareas que pas cercas a vencer
+    a. la home, que muestre las tareas que mas cerca a vencer
     b. Registrar una tarea
     c. Administrar estado
     d. Informacion de materia
