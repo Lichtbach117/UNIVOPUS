@@ -16,4 +16,4 @@ def home():
     return render_template("index.html") # se me olvido colocar el return
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=True) #nota personal 2: si el puerto no sirve porque esta ocupado entonces agregar despues de debug, un port=5001
