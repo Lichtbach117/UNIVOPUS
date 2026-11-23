@@ -20,11 +20,11 @@ class BaseDatos:
 
         Args:
             url (str | None): dirección de la base de datos (por ejemplo "sqlite:///archivo.db").
-                Si es None se usa el archivo data/studytrack.db dentro del proyecto.
+                Si es None se usa el archivo data/tareas.db dentro del proyecto.
         """
         if url is None:
             DIRECTORIO_DATOS.mkdir(exist_ok=True)
-            url = f"sqlite:///{DIRECTORIO_DATOS / 'studytrack.db'}"
+            url = f"sqlite:///{DIRECTORIO_DATOS / 'tareas.db'}"
         self.engine = create_engine(url)
         self._fabrica = sessionmaker(bind=self.engine, expire_on_commit=False)
 
@@ -34,7 +34,7 @@ class BaseDatos:
         Importa el módulo de tareas aquí adentro para que el modelo quede registrado en
         Base antes de crear las tablas, sin generar imports circulares.
         """
-        from app.componentes import tarea  # noqa: F401
+        from app.componentes import tarea
         Base.metadata.create_all(self.engine)
 
     def sesion(self) -> Session:
