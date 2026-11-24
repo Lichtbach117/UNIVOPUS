@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} · StudyTrack{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="formulario">
+  <label>Nombre
+    <input type="text" name="nombre" value="{{ datos.get('nombre', '') }}" required>
+  </label>
+  <label>Créditos
+    <input type="number" name="creditos" min="0" max="20" value="{{ datos.get('creditos', '') }}">
+  </label>
+  <label>Información técnica
+    <textarea name="info_tecnica" rows="4">{{ datos.get('info_tecnica', '') }}</textarea>
+  </label>
+  <label>Profesor
+    <input type="text" name="profesor_nombre" value="{{ datos.get('profesor_nombre', '') }}">
+  </label>
+  <label>Correo del profesor
+    <input type="email" name="profesor_correo" value="{{ datos.get('profesor_correo', '') }}">
+  </label>
+  <div class="acciones">
+    <button type="submit">Guardar</button>
+    <a href="{{ url_for('materias.lista') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

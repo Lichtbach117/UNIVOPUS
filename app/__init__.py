@@ -6,6 +6,8 @@ from flask import Flask, flash, redirect, url_for
 
 from app.errores import NoEncontrado
 from app.Interfaz import rutas_inicio
+from app.Interfaz import rutas_materias
+from app.Interfaz import rutas_tareas
 from app.logica_negocio.materia_servicio import MateriaServicio
 from app.logica_negocio.tarea_servicio import TareaServicio
 from app.persistencia.base_datos import BaseDatos
@@ -45,6 +47,9 @@ def create_app(ruta_json=None, url_bd=None):
     tareas = TareaServicio(repo_tareas, repo_materias)
 
     app.register_blueprint(rutas_inicio.crear_blueprint(materias, tareas))
+    app.register_blueprint(rutas_materias.crear_blueprint(materias, tareas))
+    app.register_blueprint(rutas_tareas.crear_blueprint(materias, tareas))
+
 
     @app.errorhandler(NoEncontrado)
     def no_encontrado(error):

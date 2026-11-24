@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}StudyTrack{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}"> <!-- AQUI CONECTO EL CSS, AUNQUE TODAVIA FALTA HACERLO-->
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
 </head>
 <body>
   <aside class="barra">
@@ -12,9 +12,9 @@
     <p class="subtitulo">funciones</p>
     <nav>
       <a class="item{% if request.endpoint == 'inicio.index' %} activo{% endif %}" href="{{ url_for('inicio.index') }}"><span class="letra">a</span>Inicio</a>
-      <span class="item pronto"><span class="letra">b</span>Registrar tarea<em>pronto</em></span>
-      <span class="item pronto"><span class="letra">c</span>Administrar estado<em>pronto</em></span>
-      <span class="item pronto"><span class="letra">d</span>Materias<em>pronto</em></span>
+      <a class="item{% if request.endpoint in ('tareas.nueva', 'tareas.editar') %} activo{% endif %}" href="{{ url_for('tareas.nueva') }}"><span class="letra">b</span>Registrar tarea</a>
+      <a class="item{% if request.endpoint == 'tareas.estado' %} activo{% endif %}" href="{{ url_for('tareas.estado') }}"><span class="letra">c</span>Administrar estado</a>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('materias.') %} activo{% endif %}" href="{{ url_for('materias.lista') }}"><span class="letra">d</span>Materias</a>
       <span class="item pronto"><span class="letra">g</span>Descargas<em>pronto</em></span>
       <span class="item pronto"><span class="letra">i</span>Calendario<em>pronto</em></span>
       <span class="item pronto"><span class="letra">j</span>Notas<em>pronto</em></span>

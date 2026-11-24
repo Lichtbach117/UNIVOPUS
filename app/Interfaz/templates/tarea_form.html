@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} · StudyTrack{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+{% if not materias %}
+<p class="aviso error">Primero debe crear una materia.
+  <a href="{{ url_for('materias.nueva') }}">Crear materia</a></p>
+{% else %}
+<form method="post" class="formulario">
+  <label>Materia
+    <select name="materia_id" required>
+      <option value="">Seleccione…</option>
+      {% for m in materias %}
+      <option value="{{ m.id }}" {% if datos.get('materia_id', '')|string == m.id|string %}selected{% endif %}>
+        {{ m.nombre }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Título
+    <input type="text" name="titulo" maxlength="120" value="{{ datos.get('titulo', '') }}" required>
+  </label>
+  <label>Descripción
+    <textarea name="descripcion" rows="4">{{ datos.get('descripcion', '') }}</textarea>
+  </label>
+  <label>Fecha límite
+    <input type="date" name="fecha_limite" value="{{ datos.get('fecha_limite', '') }}" required>
+  </label>
+  <label>Estado
+    <select name="estado">
+      {% for e in estados %}
+      <option value="{{ e }}" {% if datos.get('estado') == e %}selected{% endif %}>{{ etiquetas[e] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Dificultad
+    <select name="dificultad">
+      {% for d in dificultades %}
+      <option value="{{ d }}" {% if datos.get('dificultad') == d %}selected{% endif %}>{{ d }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="acciones">
+    <button type="submit">Guardar</button>
+    <a href="{{ url_for('tareas.estado') }}">Cancelar</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}
