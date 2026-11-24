@@ -1,13 +1,32 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>Gestor de tareas</title>
-    </head>
+{% extends "base.html" %}
+{% block titulo %}Inicio · StudyTrack{% endblock %}
+{% block contenido %}
+<h1>Inicio</h1>
+<section class="tarjetas">
+  <div class="tarjeta"><strong>{{ resumen.pendientes }}</strong><span>Pendientes</span></div>
+  <div class="tarjeta"><strong>{{ resumen.en_progreso }}</strong><span>En progreso</span></div>
+  <div class="tarjeta {% if resumen.vencidas %}alerta{% endif %}">
+    <strong>{{ resumen.vencidas }}</strong><span>Vencidas</span></div>
+  <div class="tarjeta"><strong>{{ resumen.completadas }}</strong><span>Completadas</span></div>
+</section>
 
-    <body>
-        <h1>Gestor de tareas</h1>
-        <input type="text" placeholder="Buscar tarea" required="required">
-        
-    </body>
-</html>
+<h2>Tareas que más cerca están de vencer</h2>
+{% if resumen.proximas %}
+<ul class="lista">
+  {% for t in resumen.proximas %}
+  <li>
+    <div>
+      <strong>{{ t.titulo }}</strong>
+      <div class="suave">
+        {{ mapa[t.materia_id].nombre if t.materia_id in mapa else '(materia no encontrada)' }}
+        · {{ t.fecha_limite.strftime('%d/%m/%Y') }}
+      </div>
+    </div>
+    <span class="etiqueta {% if t.esta_vencida() %}vencida{% endif %}">{{ t.descripcion_plazo() }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="suave">No hay tareas pendientes. Cree una materia y registre tareas para empezar.</p>
+{% endif %}
+{% endblock %}
