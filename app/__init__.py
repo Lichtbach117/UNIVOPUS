@@ -5,7 +5,7 @@ from pathlib import Path
 from flask import Flask, flash, redirect, url_for
 
 from app.errores import NoEncontrado
-from app.interfaz import rutas_inicio
+from app.Interfaz import rutas_inicio
 from app.logica_negocio.materia_servicio import MateriaServicio
 from app.logica_negocio.tarea_servicio import TareaServicio
 from app.persistencia.base_datos import BaseDatos
@@ -27,7 +27,7 @@ def create_app(ruta_json=None, url_bd=None):
     Returns:
         Flask: la aplicación lista para ejecutarse.
     """
-    base = Path(__file__).resolve().parent / "interfaz"
+    base = Path(__file__).resolve().parent / "Interfaz"
     app = Flask(
         __name__,
         template_folder=str(base / "templates"),
@@ -59,4 +59,7 @@ def create_app(ruta_json=None, url_bd=None):
         flash(str(error), "error")
         return redirect(url_for("inicio.index"))
 
+    #TUVE QUE AGREGAR ESTO PORQUE NO ENCONTRE EL ERROR (ERA UN MAYUSCUAL JSJD)
+    print("Buscando plantillas en:", app.jinja_loader.searchpath)
+    print("Plantillas encontradas:", app.jinja_env.list_templates())
     return app

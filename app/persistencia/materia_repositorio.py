@@ -3,7 +3,7 @@ import json
 import threading
 from pathlib import Path
 
-from app.componentes.materia import Materia
+from app.Componentes.Materia import Materia
 from app.errores import ErrorPersistencia
 from app.persistencia.base_datos import DIRECTORIO_DATOS
 
