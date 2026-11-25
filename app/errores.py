@@ -1,4 +1,4 @@
-"""Excepciones propias del gestor de notas.
+"""Excepciones propias de Univopus (gestor de tareas académicas).
 
 Las capas de negocio lanzan estas excepciones y la interfaz las atrapa para mostrarle
 al usuario un mensaje claro, en vez de dejar que la aplicación se caiga.
