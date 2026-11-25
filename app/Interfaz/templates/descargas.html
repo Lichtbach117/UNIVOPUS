@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Descargas · Univopus{% endblock %}
+{% block contenido %}
+<h1>Descargas y exportación</h1>
+<p class="suave">
+  Actualmente tienes <strong>{{ total_materias }}</strong> materia(s) y
+  <strong>{{ total_tareas }}</strong> tarea(s) listas para exportar. Cada descarga también
+  guarda una copia actualizada en <code>data/output/</code>.
+</p>
+
+<div class="grid-descargas">
+  <section class="caja-descarga">
+    <h2>Respaldo completo (JSON)</h2>
+    <p class="suave">
+      Incluye todas las materias, sus metadatos y el listado completo de tareas con fechas y
+      estados en formato estructurado.
+    </p>
+    <div>
+      <a class="boton" href="{{ url_for('descargas.exportar', formato='json') }}">
+        Descargar JSON
+      </a>
+    </div>
+  </section>
+
+  <section class="caja-descarga">
+    <h2>Reporte tabular de tareas (CSV)</h2>
+    <p class="suave">
+      Exporta todas las tareas junto con el nombre de su materia, fecha límite, estado,
+      dificultad y plazo en un archivo listo para abrir en Excel.
+    </p>
+    <div>
+      <a class="boton" href="{{ url_for('descargas.exportar', formato='csv') }}">
+        Descargar CSV
+      </a>
+    </div>
+  </section>
+</div>
+{% endblock %}

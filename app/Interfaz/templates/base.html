@@ -15,7 +15,7 @@
       <a class="item{% if request.endpoint in ('tareas.nueva', 'tareas.editar') %} activo{% endif %}" href="{{ url_for('tareas.nueva') }}"><span class="letra">b</span>Registrar tarea</a>
       <a class="item{% if request.endpoint == 'tareas.estado' %} activo{% endif %}" href="{{ url_for('tareas.estado') }}"><span class="letra">c</span>Administrar estado</a>
       <a class="item{% if request.endpoint and request.endpoint.startswith('materias.') %} activo{% endif %}" href="{{ url_for('materias.lista') }}"><span class="letra">d</span>Materias</a>
-      <span class="item pronto"><span class="letra">g</span>Descargas<em>pronto</em></span>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('descargas.') %} activo{% endif %}" href="{{ url_for('descargas.vista') }}"><span class="letra">g</span>Descargas</a>
       <span class="item pronto"><span class="letra">i</span>Calendario<em>pronto</em></span>
       <span class="item pronto"><span class="letra">j</span>Notas<em>pronto</em></span>
     </nav>

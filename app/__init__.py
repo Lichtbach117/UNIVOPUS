@@ -5,6 +5,7 @@ from pathlib import Path
 from flask import Flask, flash, redirect, url_for
 
 from app.errores import NoEncontrado
+from app.Interfaz import rutas_exportacion
 from app.Interfaz import rutas_inicio
 from app.Interfaz import rutas_materias
 from app.Interfaz import rutas_tareas
@@ -16,7 +17,7 @@ from app.persistencia.tarea_repositorio import TareaRepositorio
 from app.utilidades.monitor_tareas import MonitorTareas
 
 
-def create_app(ruta_json=None, url_bd=None, ruta_alertas=None, iniciar_monitor=False):
+def create_app(ruta_json=None, url_bd=None, ruta_alertas=None, dir_salida=None, iniciar_monitor=False):
     """Arma las capas de la aplicación y las conecta entre si (inyección de dependencias).
 
     Crea la base de datos, los repositorios, los servicios, el monitor concurrente de
@@ -29,6 +30,8 @@ def create_app(ruta_json=None, url_bd=None, ruta_alertas=None, iniciar_monitor=F
             data/tareas.db. Las pruebas pasan archivos temporales aquí.
         ruta_alertas (str | Path | None): ruta del JSON de alertas del monitor; si es None
             se usa data/alertas.json.
+        dir_salida (str | Path | None): directorio para copias exportadas (CSV/JSON); si es
+            None se usa data/output/.
         iniciar_monitor (bool): si es True, inicia el hilo demonio del monitor al crear la app.
 
     Returns:
@@ -60,7 +63,7 @@ def create_app(ruta_json=None, url_bd=None, ruta_alertas=None, iniciar_monitor=F
     app.register_blueprint(rutas_inicio.crear_blueprint(materias, tareas, monitor))
     app.register_blueprint(rutas_materias.crear_blueprint(materias, tareas))
     app.register_blueprint(rutas_tareas.crear_blueprint(materias, tareas))
-
+    app.register_blueprint(rutas_exportacion.crear_blueprint(materias, tareas, dir_salida))
 
     @app.errorhandler(NoEncontrado)
     def no_encontrado(error):
