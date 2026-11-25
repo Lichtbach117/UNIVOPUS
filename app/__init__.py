@@ -1,4 +1,4 @@
-"""StudyTrack: gestor de tareas académicas por materia."""
+"""Univopus: gestor de tareas académicas por materia."""
 import os
 from pathlib import Path
 
@@ -24,7 +24,7 @@ def create_app(ruta_json=None, url_bd=None):
         ruta_json (str | Path | None): ruta del JSON de materias; si es None se usa
             data/materias.json.
         url_bd (str | None): dirección de la base SQLite; si es None se usa
-            data/studytrack.db. Las pruebas pasan archivos temporales aquí.
+            data/tareas.db. Las pruebas pasan archivos temporales aquí.
 
     Returns:
         Flask: la aplicación lista para ejecutarse.
@@ -64,7 +64,4 @@ def create_app(ruta_json=None, url_bd=None):
         flash(str(error), "error")
         return redirect(url_for("inicio.index"))
 
-    #TUVE QUE AGREGAR ESTO PORQUE NO ENCONTRE EL ERROR (ERA UN MAYUSCUAL JSJD)
-    print("Buscando plantillas en:", app.jinja_loader.searchpath)
-    print("Plantillas encontradas:", app.jinja_env.list_templates())
     return app

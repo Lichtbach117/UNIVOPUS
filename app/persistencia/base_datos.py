@@ -3,7 +3,6 @@ from pathlib import Path
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
-from app.Componentes import Tarea
 
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -36,6 +35,8 @@ class BaseDatos:
         Importa el módulo de tareas aquí adentro para que el modelo quede registrado en
         Base antes de crear las tablas, sin generar imports circulares.
         """
+        from app.Componentes import Tarea
+
         Base.metadata.create_all(self.engine)
 
     def sesion(self) -> Session:
