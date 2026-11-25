@@ -1,7 +1,16 @@
-"""Punto de entrada: levanta el servidor local de Flask."""
+"""Punto de entrada: levanta el servidor local de Flask y el monitor en segundo plano."""
+import atexit
+import os
+
 from app import create_app
 
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    modo_debug = True
+    # En modo debug, Werkzeug lanza un proceso padre (reloader) y uno hijo (servidor).
+    # Solo arrancamos el hilo demonio en el proceso que realmente atiende las peticiones.
+    if not modo_debug or os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+        app.monitor.iniciar()
+        atexit.register(app.monitor.detener)
+    app.run(debug=modo_debug)
