@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titulo %}Administrar estado · StudyTrack{% endblock %}
+{% block contenido %}
+<div class="barra-titulo">
+  <h1>Administrar estado</h1>
+  <form method="get" class="filtro">
+    <select name="materia" onchange="this.form.submit()">
+      <option value="">Todas las materias</option>
+      {% for m in materias %}
+      <option value="{{ m.id }}" {% if filtro == m.id %}selected{% endif %}>{{ m.nombre }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="tablero">
+  {% for estado, lista in tablero.items() %}
+  <section class="columna">
+    <h2>{{ etiquetas[estado] }} <span class="suave">{{ lista|length }}</span></h2>
+    {% for t in lista %}
+    <article class="card">
+      <div class="titulo">{{ t.titulo }}</div>
+      <div class="suave">
+        {{ mapa[t.materia_id].nombre if t.materia_id in mapa else '(materia no encontrada)' }}
+        · {{ t.fecha_limite.strftime('%d/%m/%Y') }}
+      </div>
+      {% if t.descripcion %}<div class="suave">{{ t.descripcion }}</div>{% endif %}
+      <div class="fila">
+        <span class="etiqueta {% if t.esta_vencida() %}vencida{% endif %}">{{ t.descripcion_plazo() }}</span>
+        <span class="etiqueta {{ t.dificultad }}">{{ t.dificultad }}</span>
+      </div>
+      <div class="fila">
+        {% for destino in tablero.keys() if destino != estado %}
+        <form method="post" action="{{ url_for('tareas.cambiar_estado', tarea_id=t.id) }}">
+          <input type="hidden" name="estado" value="{{ destino }}">
+          <button type="submit" class="suave-boton">→ {{ etiquetas[destino] }}</button>
+        </form>
+        {% endfor %}
+      </div>
+      <div class="fila">
+        <a href="{{ url_for('tareas.editar', tarea_id=t.id) }}">Editar</a>
+        <form method="post" action="{{ url_for('tareas.eliminar', tarea_id=t.id) }}"
+              onsubmit="return confirm('¿Eliminar esta tarea?');">
+          <button type="submit" class="suave-boton">Eliminar</button>
+        </form>
+      </div>
+    </article>
+    {% else %}
+    <p class="vacio">Sin tareas.</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

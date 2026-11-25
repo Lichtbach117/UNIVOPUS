@@ -1,7 +1,7 @@
 """Repositorio de tareas: guarda y consulta las tareas en SQLite con SQLAlchemy."""
 from sqlalchemy import delete, select
 
-from app.componentes.tarea import Tarea
+from app.Componentes.Tarea import Tarea
 
 
 class TareaRepositorio:

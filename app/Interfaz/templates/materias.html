@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Materias · StudyTrack{% endblock %}
+{% block contenido %}
+<div class="barra-titulo">
+  <h1>Información de materias</h1>
+  <a class="boton" href="{{ url_for('materias.nueva') }}">+ Nueva materia</a>
+</div>
+{% if materias %}
+<table>
+  <thead><tr><th>Materia</th><th>Créditos</th><th>Profesor</th></tr></thead>
+  <tbody>
+  {% for m in materias %}
+    <tr>
+      <td><a href="{{ url_for('materias.detalle', materia_id=m.id) }}">{{ m.nombre }}</a></td>
+      <td>{{ m.creditos }}</td>
+      <td>{{ m.profesor_nombre or '—' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="suave">Todavía no hay materias. Cree la primera con «Nueva materia».</p>
+{% endif %}
+{% endblock %}

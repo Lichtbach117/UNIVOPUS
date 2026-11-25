@@ -1,7 +1,7 @@
 """Reglas de negocio de las tareas."""
 from datetime import date
 
-from app.componentes.tarea import DIFICULTADES, ESTADOS, Tarea
+from app.Componentes.Tarea import DIFICULTADES, ESTADOS, Tarea
 from app.errores import MateriaNoEncontrada, TareaNoEncontrada, ValidacionError
 
 

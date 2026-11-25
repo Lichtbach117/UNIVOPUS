@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}{{ materia.nombre }} · StudyTrack{% endblock %}
+{% block contenido %}
+<div class="barra-titulo">
+  <h1>{{ materia.nombre }}</h1>
+  <div class="acciones">
+    <a class="boton" href="{{ url_for('tareas.nueva', materia=materia.id) }}">+ Tarea</a>
+    <a href="{{ url_for('materias.editar', materia_id=materia.id) }}">Editar</a>
+    <form method="post" action="{{ url_for('materias.eliminar', materia_id=materia.id) }}"
+          onsubmit="return confirm('Se eliminará la materia y todas sus tareas. ¿Continuar?');">
+      <button type="submit" class="peligro">Eliminar</button>
+    </form>
+  </div>
+</div>
+
+<dl class="ficha">
+  <dt>Créditos</dt><dd>{{ materia.creditos }}</dd>
+  <dt>Profesor</dt><dd>{{ materia.profesor_nombre or '—' }}</dd>
+  <dt>Correo</dt><dd>{{ materia.profesor_correo or '—' }}</dd>
+  <dt>Información técnica</dt><dd>{{ materia.info_tecnica or '—' }}</dd>
+</dl>
+
+<h2>Tareas de la materia</h2>
+{% if tareas %}
+<table>
+  <thead><tr><th>Tarea</th><th>Fecha límite</th><th>Estado</th><th>Dificultad</th><th></th></tr></thead>
+  <tbody>
+  {% for t in tareas %}
+    <tr>
+      <td>{{ t.titulo }}</td>
+      <td>{{ t.fecha_limite.strftime('%d/%m/%Y') }}
+        <span class="etiqueta {% if t.esta_vencida() %}vencida{% endif %}">{{ t.descripcion_plazo() }}</span></td>
+      <td>{{ t.estado.replace('_', ' ') }}</td>
+      <td><span class="etiqueta {{ t.dificultad }}">{{ t.dificultad }}</span></td>
+      <td><a href="{{ url_for('tareas.editar', tarea_id=t.id) }}">Editar</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="suave">Esta materia no tiene tareas.</p>
+{% endif %}
+{% endblock %}

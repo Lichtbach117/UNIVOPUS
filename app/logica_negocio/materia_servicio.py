@@ -1,5 +1,5 @@
 """Reglas de negocio de las materias."""
-from app.componentes.materia import Materia
+from app.Componentes.Materia import Materia
 from app.errores import MateriaNoEncontrada, ValidacionError
 
 
