@@ -10,6 +10,42 @@
   <div class="tarjeta"><strong>{{ resumen.completadas }}</strong><span>Completadas</span></div>
 </section>
 
+<section class="panel-monitor">
+  <div class="barra-titulo">
+    <h2>Monitor de alertas en segundo plano</h2>
+    <div class="acciones">
+      <a href="{{ url_for('inicio.api_alertas') }}" target="_blank">Ver JSON (/api/alertas)</a>
+      <form method="post" action="{{ url_for('inicio.actualizar_monitor') }}">
+        <button type="submit" class="suave-boton">Actualizar ahora</button>
+      </form>
+    </div>
+  </div>
+  <p class="suave">
+    Estado: <strong>{{ 'Activo' if monitor.activo else 'En espera' }}</strong>
+    · Hilo: <code>{{ monitor.hilo or '—' }}</code>
+    · Ciclos: <strong>{{ monitor.ciclos_ejecutados }}</strong>
+    · Última revisión: {{ monitor.ultima_revision or '—' }}
+    (cada {{ monitor.intervalo_segundos|int }} s)
+  </p>
+  {% if monitor.alertas %}
+  <ul class="lista">
+    {% for a in monitor.alertas %}
+    <li>
+      <div>
+        <strong>{{ a.titulo }}</strong>
+        <div class="suave">{{ a.materia }} · {{ a.fecha_limite }}</div>
+      </div>
+      <span class="etiqueta {% if a.nivel == 'vencida' %}vencida{% else %}media{% endif %}">
+        {{ a.plazo }}
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="suave">Sin alertas urgentes (tareas vencidas o con vencimiento en los próximos 2 días).</p>
+  {% endif %}
+</section>
+
 <h2>Tareas que más cerca están de vencer</h2>
 {% if resumen.proximas %}
 <ul class="lista">

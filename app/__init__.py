@@ -13,18 +13,23 @@ from app.logica_negocio.tarea_servicio import TareaServicio
 from app.persistencia.base_datos import BaseDatos
 from app.persistencia.materia_repositorio import MateriaRepositorio
 from app.persistencia.tarea_repositorio import TareaRepositorio
+from app.utilidades.monitor_tareas import MonitorTareas
 
 
-def create_app(ruta_json=None, url_bd=None):
-    """Arma las capas de la aplicación y las conecta entre sí (inyección de dependencias).
+def create_app(ruta_json=None, url_bd=None, ruta_alertas=None, iniciar_monitor=False):
+    """Arma las capas de la aplicación y las conecta entre si (inyección de dependencias).
 
-    Crea la base de datos, los repositorios, los servicios y registra las rutas de Flask.
+    Crea la base de datos, los repositorios, los servicios, el monitor concurrente de
+    alertas y registra las rutas de Flask.
 
     Args:
         ruta_json (str | Path | None): ruta del JSON de materias; si es None se usa
             data/materias.json.
         url_bd (str | None): dirección de la base SQLite; si es None se usa
             data/tareas.db. Las pruebas pasan archivos temporales aquí.
+        ruta_alertas (str | Path | None): ruta del JSON de alertas del monitor; si es None
+            se usa data/alertas.json.
+        iniciar_monitor (bool): si es True, inicia el hilo demonio del monitor al crear la app.
 
     Returns:
         Flask: la aplicación lista para ejecutarse.
@@ -46,7 +51,13 @@ def create_app(ruta_json=None, url_bd=None):
     materias = MateriaServicio(repo_materias, repo_tareas)
     tareas = TareaServicio(repo_tareas, repo_materias)
 
-    app.register_blueprint(rutas_inicio.crear_blueprint(materias, tareas))
+    monitor = MonitorTareas(materias, tareas, ruta_alertas=ruta_alertas)
+    monitor.ejecutar_ciclo()
+    if iniciar_monitor:
+        monitor.iniciar()
+    app.monitor = monitor
+
+    app.register_blueprint(rutas_inicio.crear_blueprint(materias, tareas, monitor))
     app.register_blueprint(rutas_materias.crear_blueprint(materias, tareas))
     app.register_blueprint(rutas_tareas.crear_blueprint(materias, tareas))
 
