@@ -14,3 +14,4 @@ if __name__ == "__main__":
         app.monitor.iniciar()
         atexit.register(app.monitor.detener)
     app.run(debug=modo_debug)
+    print("Servidor local de Flask levantado. Abrir con http://localhost:5000/")

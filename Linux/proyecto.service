@@ -1,0 +1,11 @@
+[Unit]
+Description=Univopus Python
+After=network.target
+
+[Service]
+ExecStart=/home/jeanpierre/programacion-avanzada-proyecto-final-programacion-avanzada-group-2/Linux/Univopus_iniciar.sh
+WorkingDirectory=/home/jeanpierre/programacion-avanzada-proyecto-final-programacion-avanzada-group-2
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
