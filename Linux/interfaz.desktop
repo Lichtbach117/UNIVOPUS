@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Univopus
+Exec-once=/home/jeanpierre/programacion-avanzada-proyecto-final-programacion-avanzada-group-2/Linux/Univopus_iniciar.sh
+Terminal=false
