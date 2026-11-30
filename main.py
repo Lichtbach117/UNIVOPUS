@@ -13,5 +13,6 @@ if __name__ == "__main__":
     if not modo_debug or os.environ.get("WERKZEUG_RUN_MAIN") == "true":
         app.monitor.iniciar()
         atexit.register(app.monitor.detener)
-    app.run(debug=modo_debug)
     print("Servidor local de Flask levantado. Abrir con http://localhost:5000/")
+    print("Servidor html web levantado en: https://lichtbach.tail110e87.ts.net/")
+    app.run(debug=modo_debug)
