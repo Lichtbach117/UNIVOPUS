@@ -154,3 +154,11 @@ Las capturas de ejecución y resultados de pruebas se encuentran disponibles en 
 
 !NOTA¡: el .service es preferible para la implementación web, y el .desktop para cuando este estamos trabajando en una interfaz grafica, aunque se trabajara que la interfaz grafica permita desplegar el proyecto tambien en html.
 IMPORTANTE: el archivo se puede ejecutar por si solo en cualquier parte con el permiso de ejecucion, pero si se usa los archivos .service y .desktop se debe es importante que ese archivo .sh tambien tenga los permisos de ejecución (el especificado por las rutas), de lo contrario no se ejecutara el proyecto. pueden existir 2 archivos .sh, pero es importante que el que se ejecuta con .desktop y .service tenga los permisos de ejecución.
+
+## Implementación con tailscale:
+- implementacion para la red general ejecutar en cualquier dispositivo gracias al uso de "tailscale" el cual permite ejecutar el codigo lllocalmente, y que se pueda ejecutar en cualquier dispositivo mediante un link y de manera gratuita, primero se instala el cliente de tailscale en el dispositivo y se sigue el flujo de comandos siguientes:
+1. sudo pacman -S tailscale
+2. sudo systemctl enable --now tailscaled
+3. tailscale up
+4. tailscale funnel -bg 5000 -> esto enlaza el puerto 5000 del dispositivo con el link de la red general.
+- el enlaze generado para entrar es: https://lichtbach.tail110e87.ts.net/
