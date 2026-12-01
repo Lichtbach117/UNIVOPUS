@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block titulo %}Descargas · Univopus{% endblock %}
 {% block contenido %}
-<h1>Descargas y exportación</h1>
+<h1>Descargas e importación</h1>
 <p class="suave">
   Actualmente tienes <strong>{{ total_materias }}</strong> materia(s) y
   <strong>{{ total_tareas }}</strong> tarea(s) listas para exportar. Cada descarga también
@@ -34,5 +34,32 @@
       </a>
     </div>
   </section>
+
+  <section class="caja-descarga">
+    <h2>Paquete completo (ZIP)</h2>
+    <p class="suave">
+      Empaqueta en un solo archivo comprimido el respaldo JSON, el reporte CSV y un resumen
+      con fecha de generación.
+    </p>
+    <div>
+      <a class="boton" href="{{ url_for('descargas.exportar', formato='zip') }}">
+        Descargar ZIP
+      </a>
+    </div>
+  </section>
 </div>
+
+<h2>Restaurar respaldo desde JSON</h2>
+<form method="post" action="{{ url_for('descargas.importar') }}"
+      enctype="multipart/form-data" class="formulario">
+  <label>Archivo de respaldo (.json)
+    <input type="file" name="archivo" accept=".json,application/json" required>
+  </label>
+  <p class="suave">
+    Las materias y tareas ya existentes no se duplicarán; únicamente se añadirán los registros nuevos.
+  </p>
+  <div class="acciones">
+    <button type="submit">Importar respaldo</button>
+  </div>
+</form>
 {% endblock %}

@@ -1,10 +1,11 @@
-"""Exportadores de datos de Univopus en CSV y JSON (patrón Strategy)."""
+"""Exportadores de datos de Univopus en CSV, JSON y ZIP (patrón Strategy)."""
 from abc import ABC, abstractmethod
 import csv
 from datetime import datetime
 import io
 import json
 from pathlib import Path
+import zipfile
 
 from app.errores import ValidacionError
 from app.persistencia.base_datos import DIRECTORIO_DATOS
@@ -142,9 +143,39 @@ class ExportadorCSV(ExportadorBase):
         return buffer.getvalue().encode("utf-8-sig")
 
 
+class ExportadorZIP(ExportadorBase):
+    """Estrategia que empaqueta respaldo JSON, reporte CSV y resumen en un archivo ZIP."""
+
+    @property
+    def extension(self) -> str:
+        return "zip"
+
+    @property
+    def tipo_mime(self) -> str:
+        return "application/zip"
+
+    def serializar(self, materias: list, tareas: list, mapa_materias: dict) -> bytes:
+        buffer = io.BytesIO()
+        json_bytes = ExportadorJSON().serializar(materias, tareas, mapa_materias)
+        csv_bytes = ExportadorCSV().serializar(materias, tareas, mapa_materias)
+        resumen = (
+            f"Univopus - Paquete de respaldo\n"
+            f"Generado en: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+            f"Total materias: {len(materias)}\n"
+            f"Total tareas: {len(tareas)}\n"
+            f"Contenido: univopus_respaldo.json, univopus_tareas.csv\n"
+        )
+        with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archivo_zip:
+            archivo_zip.writestr("univopus_respaldo.json", json_bytes)
+            archivo_zip.writestr("univopus_tareas.csv", csv_bytes)
+            archivo_zip.writestr("resumen.txt", resumen.encode("utf-8"))
+        return buffer.getvalue()
+
+
 ESTRATEGIAS_EXPORTACION: dict[str, ExportadorBase] = {
     "json": ExportadorJSON(),
     "csv": ExportadorCSV(),
+    "zip": ExportadorZIP(),
 }
 
 
@@ -152,7 +183,7 @@ def obtener_exportador(formato: str) -> ExportadorBase:
     """Devuelve la estrategia de exportación según el formato solicitado.
 
     Args:
-        formato (str): nombre del formato ("json" o "csv").
+        formato (str): nombre del formato ("json", "csv" o "zip").
 
     Raises:
         ValidacionError: si el formato no está soportado.

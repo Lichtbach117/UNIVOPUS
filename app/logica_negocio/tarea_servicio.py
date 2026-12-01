@@ -3,6 +3,7 @@ from datetime import date
 
 from app.Componentes.Tarea import DIFICULTADES, ESTADOS, Tarea
 from app.errores import MateriaNoEncontrada, TareaNoEncontrada, ValidacionError
+from app.logica_negocio.estrategias_orden import obtener_estrategia_orden
 
 
 class TareaServicio:
@@ -83,7 +84,7 @@ class TareaServicio:
             "proximas": activas[:8],
         }
 
-    def tablero(self, materia_id=None) -> dict[str, list[Tarea]]:
+    def tablero(self, materia_id=None, orden: str = "fecha") -> dict[str, list[Tarea]]:
         """Agrupa las tareas por estado para mostrarlas en columnas.
 
         Args:
@@ -92,10 +93,11 @@ class TareaServicio:
         Returns:
             dict[str, list[Tarea]]: una lista de tareas por cada estado de ESTADOS, en ese orden.
         """
+        estrategia = obtener_estrategia_orden(orden)
         tablero = {estado: [] for estado in ESTADOS}
         for tarea in self.listar(materia_id=materia_id):
             tablero[tarea.estado].append(tarea)
-        return tablero
+        return {estado: estrategia.ordenar(lista) for estado, lista in tablero.items()}
 
     def crear(self, materia_id, titulo, fecha_limite, descripcion="",
               estado="pendiente", dificultad="media") -> Tarea:
