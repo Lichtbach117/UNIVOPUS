@@ -23,6 +23,15 @@ class TareaServicio:
         self._tareas = repo_tareas
         self._materias = repo_materias
 
+    def limpiar_huerfanas(self) -> int:
+        """Elimina de SQLite cualquier tarea cuya materia ya no exista en materias.json.
+
+        Returns:
+            int: cantidad de tareas huérfanas eliminadas.
+        """
+        ids_validos = {m.id for m in self._materias.listar() if m.id is not None}
+        return self._tareas.eliminar_huerfanas(ids_validos)
+
     def listar(self, materia_id=None, estado=None) -> list[Tarea]:
         """Entrega las tareas, opcionalmente filtradas, de la fecha límite más cercana a la más lejana.
 
@@ -33,6 +42,7 @@ class TareaServicio:
         Returns:
             list[Tarea]: las tareas que cumplen el filtro.
         """
+        self.limpiar_huerfanas()
         return self._tareas.listar(materia_id=materia_id, estado=estado)
 
     def obtener(self, tarea_id: int) -> Tarea:
@@ -50,6 +60,9 @@ class TareaServicio:
         tarea = self._tareas.obtener(tarea_id)
         if tarea is None:
             raise TareaNoEncontrada(f"No existe la tarea {tarea_id}.")
+        if self._materias.obtener(tarea.materia_id) is None:
+            self._tareas.eliminar(tarea_id)
+            raise TareaNoEncontrada(f"No existe la tarea {tarea_id}.")
         return tarea
 
     def resumen(self) -> dict:
@@ -60,7 +73,7 @@ class TareaServicio:
                 (cantidades) y "proximas" (hasta 8 tareas no completadas, las que vencen
                 primero).
         """
-        todas = self._tareas.listar()
+        todas = self.listar()
         activas = [t for t in todas if not t.esta_completada]
         return {
             "pendientes": sum(1 for t in todas if t.estado == "pendiente"),
@@ -80,7 +93,7 @@ class TareaServicio:
             dict[str, list[Tarea]]: una lista de tareas por cada estado de ESTADOS, en ese orden.
         """
         tablero = {estado: [] for estado in ESTADOS}
-        for tarea in self._tareas.listar(materia_id=materia_id):
+        for tarea in self.listar(materia_id=materia_id):
             tablero[tarea.estado].append(tarea)
         return tablero
 
