@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} · Univopus{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="formulario">
+  <label>Título
+    <input type="text" name="titulo" maxlength="120" value="{{ datos.get('titulo', '') }}" required>
+  </label>
+  <label>Materia (opcional)
+    <select name="materia_id">
+      <option value="">General (sin materia)</option>
+      {% for m in materias %}
+      <option value="{{ m.id }}" {% if datos.get('materia_id', '')|string == m.id|string %}selected{% endif %}>
+        {{ m.nombre }}
+      </option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Contenido
+    <textarea name="contenido" rows="6">{{ datos.get('contenido', '') }}</textarea>
+  </label>
+  <div class="acciones">
+    <button type="submit">Guardar</button>
+    <a href="{{ url_for('notas.lista') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

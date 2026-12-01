@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}Notas · Univopus{% endblock %}
+{% block contenido %}
+<div class="barra-titulo">
+  <h1>Notas académicas</h1>
+  <div class="acciones">
+    <form method="get" class="filtro">
+      <select name="materia" onchange="this.form.submit()">
+        <option value="">Todas las materias</option>
+        {% for m in materias %}
+        <option value="{{ m.id }}" {% if filtro == m.id %}selected{% endif %}>{{ m.nombre }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <a class="boton" href="{{ url_for('notas.nueva') }}">+ Nueva nota</a>
+  </div>
+</div>
+
+{% if notas %}
+<div class="grid-notas">
+  {% for n in notas %}
+  <article class="nota-card">
+    <div class="barra-titulo">
+      <h2>{{ n.titulo }}</h2>
+      <span class="etiqueta">
+        {{ mapa[n.materia_id].nombre if n.materia_id in mapa else 'General' }}
+      </span>
+    </div>
+    {% if n.contenido %}
+    <p class="nota-cuerpo">{{ n.contenido }}</p>
+    {% else %}
+    <p class="suave">Sin contenido adicional.</p>
+    {% endif %}
+    <div class="fila nota-pie">
+      <span class="suave">Actualizada: {{ n.fecha_actualizacion or '—' }}</span>
+      <div class="acciones">
+        <a href="{{ url_for('notas.editar', nota_id=n.id) }}">Editar</a>
+        <form method="post" action="{{ url_for('notas.eliminar', nota_id=n.id) }}"
+              onsubmit="return confirm('¿Eliminar esta nota?');">
+          <button type="submit" class="suave-boton">Eliminar</button>
+        </form>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="suave">Todavía no hay notas registradas. Cree una con «+ Nueva nota».</p>
+{% endif %}
+{% endblock %}
