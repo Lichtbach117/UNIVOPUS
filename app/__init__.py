@@ -2,9 +2,9 @@
 import os
 from pathlib import Path
 
-from flask import Flask, flash, redirect, url_for
+from flask import Flask, flash, redirect, render_template, url_for
 
-from app.errores import NoEncontrado
+from app.errores import ErrorPersistencia, NoEncontrado
 from app.Interfaz import rutas_exportacion
 from app.Interfaz import rutas_inicio
 from app.Interfaz import rutas_materias
@@ -54,6 +54,12 @@ def create_app(ruta_json=None, url_bd=None, ruta_alertas=None, dir_salida=None, 
     materias = MateriaServicio(repo_materias, repo_tareas)
     tareas = TareaServicio(repo_tareas, repo_materias)
 
+    # Elimina tareas huérfanas si materias.json cambió fuera de la app
+    try:
+        tareas.limpiar_huerfanas()
+    except ErrorPersistencia:
+        pass
+
     monitor = MonitorTareas(materias, tareas, ruta_alertas=ruta_alertas)
     monitor.ejecutar_ciclo()
     if iniciar_monitor:
@@ -61,8 +67,8 @@ def create_app(ruta_json=None, url_bd=None, ruta_alertas=None, dir_salida=None, 
     app.monitor = monitor
 
     app.register_blueprint(rutas_inicio.crear_blueprint(materias, tareas, monitor))
-    app.register_blueprint(rutas_materias.crear_blueprint(materias, tareas))
-    app.register_blueprint(rutas_tareas.crear_blueprint(materias, tareas))
+    app.register_blueprint(rutas_materias.crear_blueprint(materias, tareas, monitor))
+    app.register_blueprint(rutas_tareas.crear_blueprint(materias, tareas, monitor))
     app.register_blueprint(rutas_exportacion.crear_blueprint(materias, tareas, dir_salida))
 
     @app.errorhandler(NoEncontrado)
@@ -77,5 +83,16 @@ def create_app(ruta_json=None, url_bd=None, ruta_alertas=None, dir_salida=None, 
         """
         flash(str(error), "error")
         return redirect(url_for("inicio.index"))
+
+    @app.errorhandler(ErrorPersistencia)
+    def error_persistencia(error):
+        return (
+            render_template(
+                "error.html",
+                titulo="Error de persistencia de datos",
+                mensaje=str(error),
+            ),
+            500,
+        )
 
     return app

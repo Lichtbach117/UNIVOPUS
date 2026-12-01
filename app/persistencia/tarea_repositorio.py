@@ -108,8 +108,8 @@ class TareaRepositorio:
             resultado = sesion.execute(delete(Tarea).where(Tarea.materia_id == materia_id))
             sesion.commit()
             return resultado.rowcount
-
-def eliminar_huerfanas(self, ids_materias_validas: set[int]) -> int:
+        
+    def eliminar_huerfanas(self, ids_materias_validas: set[int]) -> int:
         """Elimina todas las tareas cuya materia ya no existe en materias.json.
 
         Args:
