@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} · Univopus{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+<div class="aviso error">{{ mensaje }}</div>
+<p class="suave">
+  Verifique la integridad de los archivos en la carpeta <code>data/</code> o restaure un respaldo
+  válido antes de reintentar.
+</p>
+<div class="acciones">
+  <a class="boton" href="{{ url_for('inicio.index') }}">Reintentar en Inicio</a>
+</div>
+{% endblock %}

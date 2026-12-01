@@ -57,6 +57,8 @@ class MateriaServicio:
     def crear(self, nombre, creditos=0, info_tecnica="",
               profesor_nombre="", profesor_correo="") -> Materia:
         """Valida los datos y registra una materia nueva.
+        Antes de asignar un nuevo id, purga posibles tareas huérfanas en SQLite para
+        evitar que un id reutilizado adopte tareas de una materia borrada manualmente.
 
         Args:
             nombre (str): nombre de la materia; no puede estar vacío ni repetirse.
@@ -74,6 +76,8 @@ class MateriaServicio:
         materia = self._construir(nombre, creditos, info_tecnica,
                                   profesor_nombre, profesor_correo)
         self._validar_nombre_unico(materia.nombre)
+        ids_validos = {m.id for m in self._materias.listar() if m.id is not None}
+        self._tareas.eliminar_huerfanas(ids_validos)
         return self._materias.crear(materia)
 
     def actualizar(self, materia_id, nombre, creditos=0, info_tecnica="",
