@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}Calendario · Univopus{% endblock %}
+{% block contenido %}
+<div class="barra-titulo">
+  <h1>Calendario · {{ nombre_mes }} {{ anio }}</h1>
+  <div class="acciones">
+    <a class="suave-boton" href="{{ url_for('calendario.vista', anio=anio_ant, mes=mes_ant) }}">← Mes anterior</a>
+    <a class="suave-boton" href="{{ url_for('calendario.vista') }}">Hoy</a>
+    <a class="suave-boton" href="{{ url_for('calendario.vista', anio=anio_sig, mes=mes_sig) }}">Mes siguiente →</a>
+  </div>
+</div>
+
+<div class="calendario-cabecera">
+  <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+</div>
+
+<div class="calendario-grid">
+  {% for semana in semanas %}
+    {% for dia in semana %}
+    <div class="dia{% if dia.month != mes %} otro-mes{% endif %}{% if dia == hoy %} hoy{% endif %}">
+      <div class="dia-encabezado">
+        <span class="dia-numero">{{ dia.day }}</span>
+        <a class="dia-agregar" title="Nueva tarea para {{ dia.strftime('%d/%m/%Y') }}"
+           href="{{ url_for('tareas.nueva', fecha=dia.isoformat()) }}">+</a>
+      </div>
+      {% for t in tareas_por_dia.get(dia, []) %}
+      <a class="evento-cal {% if t.esta_completada %}completada{% elif t.esta_vencida() %}vencida{% else %}{{ t.dificultad }}{% endif %}"
+         href="{{ url_for('tareas.editar', tarea_id=t.id) }}"
+         title="{{ t.titulo }} ({{ mapa[t.materia_id].nombre if t.materia_id in mapa else 'Sin materia' }})">
+        {{ t.titulo }}
+      </a>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  {% endfor %}
+</div>
+{% endblock %}

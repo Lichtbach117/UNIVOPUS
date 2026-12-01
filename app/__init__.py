@@ -4,6 +4,7 @@ from pathlib import Path
 
 from flask import Flask, flash, redirect, render_template, url_for
 
+from app.Interfaz import rutas_calendario
 from app.errores import ErrorPersistencia, NoEncontrado
 from app.Interfaz import rutas_exportacion
 from app.Interfaz import rutas_inicio
@@ -70,6 +71,7 @@ def create_app(ruta_json=None, url_bd=None, ruta_alertas=None, dir_salida=None, 
     app.register_blueprint(rutas_materias.crear_blueprint(materias, tareas, monitor))
     app.register_blueprint(rutas_tareas.crear_blueprint(materias, tareas, monitor))
     app.register_blueprint(rutas_exportacion.crear_blueprint(materias, tareas, dir_salida, monitor))
+    app.register_blueprint(rutas_calendario.crear_blueprint(materias, tareas))
 
     @app.errorhandler(NoEncontrado)
     def no_encontrado(error):
