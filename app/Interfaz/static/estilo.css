@@ -465,6 +465,13 @@ tr:last-child td {
   font-size: 0.92rem;
 }
 
+.filtro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .formulario input,
 .formulario select,
 .formulario textarea,

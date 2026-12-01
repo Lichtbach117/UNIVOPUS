@@ -3,6 +3,8 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from app.Componentes.Tarea import DIFICULTADES, ESTADOS
 from app.errores import ErrorNegocio
+from app.errores import ErrorNegocio, ValidacionError
+from app.logica_negocio.estrategias_orden import ESTRATEGIAS_ORDEN
 
 ETIQUETAS_ESTADO = {
     "pendiente": "Pendientes",
@@ -128,9 +130,23 @@ def crear_blueprint(materias, tareas, monitor = None):
             str: la página renderizada.
         """
         materia_id = request.args.get("materia", type=int)
-        return render_template("estado.html", tablero=tareas.tablero(materia_id),
-                               etiquetas=ETIQUETAS_ESTADO, mapa=materias.mapa(),
-                               materias=materias.listar(), filtro=materia_id)
+        orden = request.args.get("orden", "fecha")
+        try:
+            tablero = tareas.tablero(materia_id, orden=orden)
+        except ValidacionError as error:
+            flash(str(error), "error")
+            orden = "fecha"
+            tablero = tareas.tablero(materia_id, orden=orden)
+        return render_template(
+            "estado.html",
+            tablero=tablero,
+            etiquetas=ETIQUETAS_ESTADO,
+            mapa=materias.mapa(),
+            materias=materias.listar(),
+            filtro=materia_id,
+            orden=orden,
+            opciones_orden=ESTRATEGIAS_ORDEN.values(),
+        )
 
     @bp.route("/<int:tarea_id>/estado", methods=["POST"])
     def cambiar_estado(tarea_id):
