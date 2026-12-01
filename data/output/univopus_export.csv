@@ -1,0 +1,6 @@
+﻿id,materia,titulo,descripcion,fecha_limite,estado,dificultad,plazo
+4,(materia no encontrada),Proyecto Final,Tener en cuenta la matriz solución para las fifo,2026-11-26,completada,alta,Completada
+3,(materia no encontrada),Estudiar para el parcial,,2026-11-30,pendiente,media,Vence mañana
+2,(materia no encontrada),Proyecto final,Añadir módulos faltantes e implementación en Linux con systemd,2026-12-02,en_progreso,alta,Vence en 3 días
+5,(materia no encontrada),Proyecto final,Hacer la implementación en tkinder para la interfaz gráfica local separada del backend para ejecución en segundo plano,2026-12-03,en_progreso,alta,Vence en 4 días
+1,(materia no encontrada),Estudiar para el examen,depende si paso o no IO,2026-12-04,pendiente,alta,Vence en 5 días

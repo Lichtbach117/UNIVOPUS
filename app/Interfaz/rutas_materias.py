@@ -4,17 +4,22 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from app.errores import ErrorNegocio
 
 
-def crear_blueprint(materias, tareas):
+def crear_blueprint(materias, tareas, monitor = None):
     """Crea el conjunto de rutas de las materias.
 
     Args:
         materias (MateriaServicio): servicio con las reglas de negocio de las materias.
         tareas (TareaServicio): servicio de tareas, para listar las tareas de cada materia.
+        monitor (MonitorTareas | None): monitor concurrente a refrescar tras mutaciones.
 
     Returns:
         Blueprint: las rutas listas para registrarse en la aplicación.
     """
     bp = Blueprint("materias", __name__, url_prefix="/materias")
+
+    def refrescar_monitor():
+        if monitor is not None:
+            monitor.ejecutar_ciclo()
 
     def campos(form):
         """Extrae del formulario HTML los datos de una materia.
@@ -55,6 +60,7 @@ def crear_blueprint(materias, tareas):
         if request.method == "POST":
             try:
                 materia = materias.crear(**campos(request.form))
+                refrescar_monitor()
                 flash("Materia creada.", "ok")
                 return redirect(url_for("materias.detalle", materia_id=materia.id))
             except ErrorNegocio as error:
@@ -97,6 +103,7 @@ def crear_blueprint(materias, tareas):
             datos = request.form
             try:
                 materias.actualizar(materia_id, **campos(request.form))
+                refrescar_monitor()
                 flash("Materia actualizada.", "ok")
                 return redirect(url_for("materias.detalle", materia_id=materia_id))
             except ErrorNegocio as error:
@@ -117,6 +124,7 @@ def crear_blueprint(materias, tareas):
             MateriaNoEncontrada: si no existe (la aplicación la convierte en un aviso).
         """
         borradas = materias.eliminar(materia_id)
+        refrescar_monitor()
         flash(f"Materia eliminada ({borradas} tareas eliminadas).", "ok")
         return redirect(url_for("materias.lista"))
 

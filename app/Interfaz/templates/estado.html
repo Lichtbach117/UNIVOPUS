@@ -10,6 +10,13 @@
       <option value="{{ m.id }}" {% if filtro == m.id %}selected{% endif %}>{{ m.nombre }}</option>
       {% endfor %}
     </select>
+    <select name="orden" onchange="this.form.submit()">
+      {% for op in opciones_orden %}
+      <option value="{{ op.clave }}" {% if orden == op.clave %}selected{% endif %}>
+        Orden: {{ op.etiqueta }}
+      </option>
+      {% endfor %}
+    </select>
   </form>
 </div>
 
