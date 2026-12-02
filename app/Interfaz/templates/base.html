@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Univopus{% endblock %}</title>
+  <script>
+    (function () {
+      var tema = localStorage.getItem("univopus_tema");
+      if (tema === "oscuro") {
+        document.documentElement.setAttribute("data-tema", "oscuro");
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
 </head>
 <body>
@@ -15,10 +23,11 @@
       <a class="item{% if request.endpoint in ('tareas.nueva', 'tareas.editar') %} activo{% endif %}" href="{{ url_for('tareas.nueva') }}"><span class="letra">b</span>Registrar tarea</a>
       <a class="item{% if request.endpoint == 'tareas.estado' %} activo{% endif %}" href="{{ url_for('tareas.estado') }}"><span class="letra">c</span>Administrar estado</a>
       <a class="item{% if request.endpoint and request.endpoint.startswith('materias.') %} activo{% endif %}" href="{{ url_for('materias.lista') }}"><span class="letra">d</span>Materias</a>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('calendario.') %} activo{% endif %}" href="{{ url_for('calendario.vista') }}"><span class="letra">e</span>Calendario</a>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('notas.') %} activo{% endif %}" href="{{ url_for('notas.lista') }}"><span class="letra">f</span>Notas</a>
       <a class="item{% if request.endpoint and request.endpoint.startswith('descargas.') %} activo{% endif %}" href="{{ url_for('descargas.vista') }}"><span class="letra">g</span>Descargas</a>
-      <span class="item pronto"><span class="letra">i</span>Calendario<em>pronto</em></span>
-      <span class="item pronto"><span class="letra">j</span>Notas<em>pronto</em></span>
     </nav>
+    <button type="button" id="btn-tema" class="boton-tema">Modo oscuro</button>
   </aside>
   <main>
     {% with mensajes = get_flashed_messages(with_categories=true) %}
@@ -28,5 +37,27 @@
     {% endwith %}
     {% block contenido %}{% endblock %}
   </main>
+  <script>
+    (function () {
+      var boton = document.getElementById("btn-tema");
+      var raiz = document.documentElement;
+      function actualizarEtiqueta() {
+        var oscuro = raiz.getAttribute("data-tema") === "oscuro";
+        boton.textContent = oscuro ? "Modo claro" : "Modo oscuro";
+      }
+      boton.addEventListener("click", function () {
+        var oscuro = raiz.getAttribute("data-tema") === "oscuro";
+        if (oscuro) {
+          raiz.removeAttribute("data-tema");
+          localStorage.setItem("univopus_tema", "claro");
+        } else {
+          raiz.setAttribute("data-tema", "oscuro");
+          localStorage.setItem("univopus_tema", "oscuro");
+        }
+        actualizarEtiqueta();
+      });
+      actualizarEtiqueta();
+    })();
+  </script>
 </body>
 </html>

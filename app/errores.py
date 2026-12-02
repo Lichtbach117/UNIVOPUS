@@ -27,3 +27,7 @@ class TareaNoEncontrada(NoEncontrado):
 
 class ErrorPersistencia(Exception):
     """Se lanza cuando no se puede leer un archivo de datos (por ejemplo, un JSON dañado)."""
+
+
+class NotaNoEncontrada(NoEncontrado):
+    """Se lanza cuando se busca una nota que no existe en el JSON de notas."""

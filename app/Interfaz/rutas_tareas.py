@@ -73,6 +73,7 @@ def crear_blueprint(materias, tareas, monitor = None):
         """
         datos = {
             "materia_id": request.args.get("materia", ""),
+            "fecha_limite": request.args.get("fecha", ""),
             "estado": "pendiente",
             "dificultad": "media",
         }
