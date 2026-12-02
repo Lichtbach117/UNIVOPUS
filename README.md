@@ -1,8 +1,8 @@
 # Univopus
 
-Aplicación desarrollada en Python para centralizar la gestión de materias y tareas académicas. Cuenta con una **interfaz web**, una **interfaz de escritorio**, una API REST para la comunicación entre clientes y un monitor concurrente de vencimientos, además de exportación de reportes.
+Aplicación desarrollada en Python para centralizar la gestión de materias, tareas y notas académicas. Cuenta con una **interfaz web** (con modo claro/oscuro), una **interfaz de escritorio** en Tkinter, una **API REST** para la comunicación entre clientes, un **monitor concurrente** de vencimientos en segundo plano, calendario mensual, y exportación/importación de respaldos.
 
-<IMPORTANTE: Toda funcionalidad fue provada en una distribución linux CachyOS, aunque el sistema-proyecto deberia funcionar en otras distros, tener a consideración que puede fallar; ademas estas mismas funcionalidades de auto inicio y demonios no estan adaptadas al ecosistema Windows, tampoco tiene soporte para NixOS ni relativos debido a su filosofia declarativa o para sistemas sin FHS>
+> **Importante:** Las funciones de integración con el sistema operativo (inicio automático, `systemd` y scripts de `Linux/`) fueron probadas en la distribución Linux CachyOS. Aunque deberían funcionar en otras distribuciones basadas en FHS, no están adaptadas al ecosistema Windows ni a sistemas declarativos como NixOS. La aplicación web, la API, la GUI y la suite de pruebas funcionan de forma multiplataforma.
 
 ---
 
@@ -40,23 +40,25 @@ Aplicación desarrollada en Python para centralizar la gestión de materias y ta
 
 ## Problema que resuelve
 
-Los estudiantes universitarios suelen manejar entregas, fechas límite, criterios de evaluación y datos de contacto docente en múltiples canales dispersos (chats, correos y notas sueltas). Esto dificulta identificar qué entregas son urgentes y aumenta el riesgo de incumplir plazos.
+Los estudiantes universitarios suelen manejar entregas, fechas límite, apuntes, criterios de evaluación y datos de contacto docente en múltiples canales dispersos (chats, correos y notas sueltas). Esto dificulta identificar qué entregas son urgentes y aumenta el riesgo de incumplir plazos.
 
 ## Objetivo general
 
-Proveer una solución organizada y verificable que centralice la información de cada materia y el ciclo de vida de sus tareas académicas, priorizando los vencimientos en tiempo real y permitiendo respaldos portables.
+Proveer una solución organizada y verificable que centralice la información de cada materia, sus notas académicas y el ciclo de vida de sus tareas, priorizando los vencimientos en tiempo real y permitiendo respaldos portables y restaurables.
 
 ## Funcionalidades principales
 
 - **Panel de inicio y resumen operativo:** contadores de tareas pendientes, en progreso, vencidas y completadas, junto con las entregas más próximas a vencer.
-- **CRUD de materias:** registro, consulta, edición y eliminación en cascada (con sus tareas asociadas) de materias, créditos, información técnica y datos del docente.
-- **CRUD y tablero de tareas:** creación, edición, filtrado por materia y transición de estados (`pendiente`, `en_progreso`, `completada`), con cálculo automático de plazos y fechas de finalización.
-- **Monitor concurrente en segundo plano:** hilo demonio (`MonitorTareas-BG`) que revisa periódicamente entregas vencidas o próximas a vencer, persiste `data/alertas.json` con protección `threading.Lock` y expone `GET /api/alertas`.
+- **CRUD de materias e integridad automática:** registro, consulta, edición y eliminación en cascada (con sus tareas asociadas) de materias, créditos, información técnica y datos del docente. Incluye purga automática de tareas huérfanas entre `materias.json` y `tareas.db` para evitar inconsistencias o reutilización indebida de identificadores.
+- **CRUD y tablero de tareas con patrón Strategy:** creación, edición, filtrado por materia, ordenamiento configurable (**fecha límite**, **dificultad** o **urgencia combinada**) y transición de estados (`pendiente`, `en_progreso`, `completada`), con cálculo automático de plazos y fechas de finalización.
+- **Calendario mensual (`/calendario/`):** cuadrícula semanal con las tareas ubicadas en su fecha límite, navegación entre meses y enlace directo para registrar una tarea con la fecha preseleccionada.
+- **Notas académicas (`/notas/`):** módulo CRUD de apuntes persistidos en `data/notas.json` (con `threading.Lock` y escritura atómica), filtro por materia y desvinculación automática a *General* cuando se elimina su materia asociada.
+- **Monitor concurrente sincronizado en segundo plano:** hilo demonio (`MonitorTareas-BG`) que revisa periódicamente entregas vencidas o próximas a vencer, se actualiza al instante tras operaciones CRUD, persiste `data/alertas.json` con protección `threading.Lock` y expone `GET /api/alertas`.
 - **API REST:** endpoints JSON para consultar el estado del servidor, obtener resúmenes, administrar materias y tareas, cambiar estados y solicitar una revisión inmediata del monitor.
-- **Interfaz web:** acceso desde el navegador mediante Flask, con plantillas HTML, estilos CSS y rutas para administrar materias, tareas y exportaciones.
+- **Interfaz web y modo oscuro:** acceso desde el navegador mediante Flask, con plantillas Jinja2, hoja de estilos responsiva `estilo.css` y cambio de tema claro/oscuro persistente en `localStorage`.
 - **Interfaz de escritorio:** aplicación desarrollada con Tkinter que consume la API REST para mostrar el resumen, administrar materias y tareas, consultar el tablero y descargar reportes. La interfaz de escritorio necesita que el backend esté iniciado.
-- **Exportación de datos:** descarga de respaldo completo en **JSON** y reporte tabular de tareas en **CSV** (compatible con Excel), conservando una copia local en `data/output/`.
-- **Validaciones y manejo controlado de errores:** mensajes claros ante entradas inválidas, nombres duplicados, recursos inexistentes o formatos de exportación no soportados.
+- **Exportación e importación de datos:** descarga de respaldo completo en **JSON**, reporte tabular de tareas en **CSV** (compatible con Excel) y paquete comprimido **ZIP** (`ExportadorZIP` mediante patrón Strategy), conservando copia local en `data/output/`, además de **importación/restauración desde JSON** evitando duplicados.
+- **Validaciones y manejo controlado de errores:** mensajes claros ante entradas inválidas, nombres duplicados, recursos inexistentes (`NoEncontrado`), archivos JSON dañados (`ErrorPersistencia`) o formatos de exportación no soportados.
 
 ## Tecnologías utilizadas
 
@@ -67,11 +69,11 @@ Proveer una solución organizada y verificable que centralice la información de
 | Interfaz de escritorio | Tkinter (`tkinter` y `ttk`, biblioteca estándar) | Ventana de escritorio y pantallas de Univopus |
 | Comunicación entre GUI y backend | API REST sobre HTTP; `urllib` y `json` (biblioteca estándar) | Peticiones y respuestas JSON entre la interfaz de escritorio y Flask |
 | ORM y base de datos | SQLAlchemy 2.1.9 + SQLite | Persistencia relacional de tareas (`data/tareas.db`) |
-| Serialización y archivos | `json`, `csv` (biblioteca estándar) | Persistencia de materias (`data/materias.json`), alertas y exportaciones |
+| Serialización, archivos y compresión | `json`, `csv`, `zipfile`, `calendar` (biblioteca estándar) | Persistencia de materias/notas/alertas, calendario, exportación CSV/JSON/ZIP e importación JSON |
 | Concurrencia | `threading` (`Thread`, `Lock`, `Event`) | Monitor de vencimientos en segundo plano y control de condiciones de carrera |
-| Pruebas | pytest 9.2.0 | Pruebas unitarias, de concurrencia e integración HTTP |
+| Pruebas | pytest 9.2.0 | Suite de 20 pruebas unitarias, de concurrencia e integración HTTP |
 
-> **Nota:** Tkinter y `urllib` forman parte de la biblioteca estándar de Python, por lo que no se instalan mediante `requirements.txt` por separado. La disponibilidad de Tkinter depende de que la instalación de Python del sistema incluya sus componentes gráficos.
+> **Nota:** Tkinter, `urllib`, `zipfile` y `calendar` forman parte de la biblioteca estándar de Python, por lo que no se instalan mediante `requirements.txt` por separado. La disponibilidad de Tkinter depende de que la instalación de Python del sistema incluya sus componentes gráficos.
 
 ## Estructura del proyecto
 
@@ -81,24 +83,27 @@ La siguiente estructura refleja la organización del repositorio, incluyendo el 
 .
 ├── .venv/                              # Entorno virtual local de Python (si existe)
 ├── app/
-│   ├── Componentes/                    # Entidades de dominio (Materia, Tarea)
+│   ├── Componentes/                    # Entidades de dominio (Materia, Tarea, Nota)
 │   ├── Interfaz/
-│   │   ├── static/                     # Hojas de estilo CSS y recursos estáticos
-│   │   ├── templates/                  # Plantillas HTML de Jinja2
+│   │   ├── static/                     # Hojas de estilo CSS (claro/oscuro) y recursos estáticos
+│   │   ├── templates/                  # Plantillas HTML de Jinja2 (incluye calendario, notas y error)
 │   │   ├── rutas_api.py                # Endpoints JSON de la API REST
-│   │   ├── rutas_exportacion.py        # Rutas de descarga CSV y JSON
+│   │   ├── rutas_calendario.py         # Rutas del calendario mensual de entregas
+│   │   ├── rutas_exportacion.py        # Rutas de descarga CSV/JSON/ZIP e importación JSON
 │   │   ├── rutas_inicio.py             # Inicio web y consulta de alertas
 │   │   ├── rutas_materias.py           # Rutas web para materias
-│   │   └── rutas_tareas.py             # Rutas web para tareas
-│   ├── logica_negocio/                 # Servicios y validaciones de negocio
+│   │   ├── rutas_notas.py              # Rutas web CRUD para notas académicas
+│   │   └── rutas_tareas.py             # Rutas web para tareas y tablero con Strategy
+│   ├── logica_negocio/                 # Servicios, validaciones y estrategias de ordenamiento
 │   ├── persistencia/                   # Configuración SQLAlchemy y repositorios (SQLite y JSON)
-│   ├── utilidades/                     # Monitor concurrente y exportadores (Strategy CSV/JSON)
+│   ├── utilidades/                     # Monitor concurrente, exportadores (Strategy) e importador JSON
 │   ├── __init__.py                     # Application Factory e inyección de dependencias
 │   └── errores.py                      # Jerarquía de excepciones del dominio
 ├── data/
-│   ├── output/                         # Archivos generados por las exportaciones
+│   ├── output/                         # Archivos generados por las exportaciones (CSV, JSON, ZIP)
 │   ├── alertas.json                    # Alertas generadas por el monitor (si existe)
 │   ├── materias.json                   # Persistencia de materias
+│   ├── notas.json                      # Persistencia de notas académicas
 │   └── tareas.db                       # Base de datos SQLite
 ├── documentation/
 │   ├── borradores/                     # Borradores y propuestas del proyecto
@@ -114,16 +119,16 @@ La siguiente estructura refleja la organización del repositorio, incluyendo el 
 │   │   └── vista_registrar_tarea.py
 │   ├── cliente_api.py                  # Cliente HTTP que consume la API REST
 │   ├── constantes.py                   # Configuración compartida de la GUI
-│   └── ventana_principal.py             # Ventana principal de Tkinter
+│   └── ventana_principal.py            # Ventana principal de Tkinter
 ├── Linux/
 │   ├── interfaz.desktop                # Acceso de inicio desde el entorno gráfico
 │   ├── proyecto.service                # Servicio de usuario de systemd
 │   ├── Univopus_gui.sh                 # Inicia el servicio si hace falta y abre la GUI
 │   ├── Univopus_iniciar.sh             # Script de inicio del servidor
-│   ├── Instalar.sh                     # Script para el manejo de los procesos y demonios de inicio y segundo plano
-│   └── univopus.jpg                    # Imagen para el gestor de aplicación
+│   ├── instalar.sh                     # Script para el manejo de los procesos y demonios
+│   └── univopus.jpg                    # Imagen para el gestor de aplicaciones
 ├── tests/
-│   ├── conftest.py                     # Configuración y fixtures de pruebas
+│   ├── conftest.py                     # Configuración y fixtures aislados de pruebas
 │   ├── test_concurrencia_y_exportacion.py
 │   ├── test_rutas.py
 │   └── test_servicios.py
@@ -136,7 +141,7 @@ La siguiente estructura refleja la organización del repositorio, incluyendo el 
 └── requirements.txt                    # Dependencias fijadas
 ```
 
-> **Nota:** algunos archivos de `data/` se generan durante la ejecución. La carpeta `.venv/` corresponde al entorno virtual local y puede no estar presente en una clonación nueva. La estructura mostrada puede variar según los archivos creados localmente.
+> **Nota:** los archivos dentro de `data/` se generan automáticamente durante la ejecución. La carpeta `.venv/` corresponde al entorno virtual local y no se versiona en el repositorio.
 
 ## Instalación
 
@@ -205,7 +210,7 @@ Este punto de entrada utiliza `create_app(iniciar_monitor=True)`, registra la de
 
 La interfaz web estará disponible en `http://127.0.0.1:5000`, salvo que se haya configurado otro puerto.
 
-Los archivos `data/tareas.db`, `data/materias.json` y `data/alertas.json` se generan o actualizan durante la ejecución y el registro de datos.
+Los archivos `data/tareas.db`, `data/materias.json`, `data/notas.json` y `data/alertas.json` se generan o actualizan automáticamente durante la ejecución.
 
 ### 3. Interfaz de escritorio
 
@@ -227,13 +232,15 @@ Para conectar la GUI a otra dirección, puede configurarse la variable de entorn
 
 ## Ejecución de pruebas
 
-Para ejecutar la suite de pruebas automatizadas:
+Para ejecutar la suite completa de **20 pruebas automatizadas**:
 
 ```bash
 python -m pytest -v
 ```
 
-El proyecto cuenta con pruebas unitarias, de servicios, de rutas HTTP, de concurrencia y de exportación. Las capturas de ejecución y los resultados se encuentran disponibles en `documentation/evidence/`.
+*(En carpetas sincronizadas con OneDrive en Windows, puede ejecutarse con `python -m pytest -v -p no:cacheprovider` para evitar advertencias de caché).*
+
+El proyecto cuenta con pruebas unitarias de servicios e integridad referencial, estrategias de ordenamiento, concurrencia con `Lock` y `ThreadPoolExecutor`, exportación CSV/JSON/ZIP, importación JSON, rutas web (calendario, notas, errores controlados) y API de alertas. Las capturas de ejecución se encuentran en `documentation/evidence/`.
 
 ## Rutas principales de la aplicación web
 
@@ -242,18 +249,26 @@ El proyecto cuenta con pruebas unitarias, de servicios, de rutas HTTP, de concur
 | `GET` | `/` | Panel de inicio, contadores, tareas próximas y estado del monitor concurrente |
 | `GET` | `/api/alertas` | Respuesta JSON con el último reporte generado por `MonitorTareas-BG` |
 | `POST` | `/monitor/actualizar` | Fuerza un ciclo inmediato de revisión de vencimientos desde la interfaz web |
-| `GET` / `POST` | `/materias/nueva` | Registro de una nueva materia con validación de unicidad y créditos |
 | `GET` | `/materias/` | Listado de materias |
-| `GET` | `/materias/<id>` | Detalle de una materia |
+| `GET` / `POST` | `/materias/nueva` | Registro de una nueva materia con validación de unicidad y créditos |
+| `GET` | `/materias/<id>` | Detalle de una materia y sus tareas asociadas |
 | `GET` / `POST` | `/materias/<id>/editar` | Consulta y edición de una materia |
-| `POST` | `/materias/<id>/eliminar` | Eliminación de una materia y sus tareas asociadas |
-| `GET` / `POST` | `/tareas/nueva` | Registro de una tarea asociada a una materia existente |
-| `GET` | `/tareas/estado` | Tablero por columnas (`pendiente`, `en_progreso`, `completada`) con filtro por materia |
+| `POST` | `/materias/<id>/eliminar` | Eliminación en cascada de una materia, sus tareas y refresco del monitor |
+| `GET` / `POST` | `/tareas/nueva` | Registro de una tarea asociada a una materia existente (acepta `?materia=` y `?fecha=`) |
+| `GET` | `/tareas/estado` | Tablero por columnas con filtro `?materia=` y orden Strategy `?orden=fecha\|dificultad\|urgencia` |
 | `GET` / `POST` | `/tareas/<id>/editar` | Consulta y edición de una tarea |
 | `POST` | `/tareas/<id>/estado` | Cambio del estado de una tarea |
 | `POST` | `/tareas/<id>/eliminar` | Eliminación de una tarea |
+| `GET` | `/calendario/` | Vista de calendario mensual de tareas (acepta `?anio=` y `?mes=`) |
+| `GET` | `/notas/` | Listado de notas académicas con filtro opcional `?materia=` |
+| `GET` / `POST` | `/notas/nueva` | Creación de una nota académica (general o asociada a una materia) |
+| `GET` / `POST` | `/notas/<id>/editar` | Edición de una nota existente |
+| `POST` | `/notas/<id>/eliminar` | Eliminación de una nota |
+| `GET` | `/descargas/` | Panel de exportación y formulario de restauración desde JSON |
 | `GET` | `/descargas/json` | Descarga de respaldo completo en JSON (y copia en `data/output/`) |
 | `GET` | `/descargas/csv` | Descarga de reporte tabular de tareas en CSV (y copia en `data/output/`) |
+| `GET` | `/descargas/zip` | Descarga de paquete ZIP con JSON, CSV y resumen (y copia en `data/output/`) |
+| `POST` | `/descargas/importar` | Restauración de materias y tareas desde un archivo JSON sin duplicar registros |
 
 ## API REST
 
@@ -277,17 +292,16 @@ La API REST permite que otros clientes, como la interfaz de escritorio de Tkinte
 
 Las rutas de la API devuelven datos JSON. De forma general, los errores de negocio se responden con código HTTP `400` y los recursos inexistentes con código `404`.
 
-> **Nota técnica:** `/api/alertas` se encuentra definido junto a las rutas de inicio y monitor (`rutas_inicio.py`); las demás rutas de la API REST se agrupan en `rutas_api.py`. El Blueprint de la API debe estar registrado en la fábrica de la aplicación (`create_app`) para que sus endpoints estén disponibles.
+> **Nota técnica:** `/api/alertas` se encuentra definido junto a las rutas de inicio y monitor (`rutas_inicio.py`); las demás rutas de la API REST se agrupan en `rutas_api.py`. Ambos Blueprints se registran automáticamente desde `create_app()`.
 
 ## Estado actual y mejoras futuras
 
-- **Versión actual (`v0.9 beta`):** núcleo operativo con CRUD de materias y tareas, persistencia híbrida (SQLite + JSON), monitor concurrente en segundo plano, exportación CSV/JSON, API REST, interfaz web, interfaz de escritorio con Tkinter y 11 pruebas automatizadas aprobadas.
-- **Mejoras previstas para `v1.0` y versiones posteriores:**
-  - Importación y restauración de respaldos desde JSON.
-  - Ordenamiento configurable por dificultad y urgencia combinada en el tablero.
-  - Vista de calendario, gestión de notas/horarios y soporte de modo oscuro.
-  - Gestión de recursos adjuntos o enlaces por tarea.
-  - Ampliación de las funciones de la interfaz de escritorio y empaquetado como ejecutable.
+- **Versión actual (`v1.0`):** producto final completo y verificado con CRUD de materias, tareas y notas; persistencia híbrida (SQLite + JSON) con purga automática de tareas huérfanas; monitor concurrente sincronizado en tiempo real; tablero con ordenamiento por patrón Strategy; calendario mensual; modo oscuro persistente; exportación CSV/JSON/ZIP e importación JSON; API REST; interfaz web y de escritorio (Tkinter); integración con servicios en Linux y **20 pruebas automatizadas aprobadas**.
+- **Mejoras previstas para versiones posteriores:**
+  - Gestión de recursos adjuntos o enlaces web por tarea.
+  - Respaldo automático programado en segundo plano.
+  - Soporte multiusuario con autenticación.
+  - Integración de vistas de calendario y notas en la interfaz de escritorio Tkinter y empaquetado como ejecutable.
 
 ## Licencias de las dependencias
 
@@ -318,7 +332,7 @@ Univopus utiliza configuraciones diferentes según el tipo de ejecución:
 
 | Configuración | `main.py` (Desarrollo) | `backend.py` (Ejecución normal) |
 | :--- | :--- | :--- |
-| `debug` | `True` | `False` |
+| `debug` | `True` (controlable con `FLASK_DEBUG`) | `False` |
 | Recargador automático | Activado por Flask en modo debug | Desactivado |
 | Monitor de tareas | Se inicia en el proceso que atiende las peticiones | Se inicia al crear la aplicación |
 
