@@ -2,6 +2,8 @@
 
 Aplicación desarrollada en Python para centralizar la gestión de materias y tareas académicas. Cuenta con una **interfaz web**, una **interfaz de escritorio**, una API REST para la comunicación entre clientes y un monitor concurrente de vencimientos, además de exportación de reportes.
 
+<IMPORTANTE: Toda funcionalidad fue provada en una distribución linux CachyOS, aunque el sistema-proyecto deberia funcionar en otras distros, tener a consideración que puede fallar; ademas estas mismas funcionalidades de auto inicio y demonios no estan adaptadas al ecosistema Windows, tampoco tiene soporte para NixOS ni relativos debido a su filosofia declarativa o para sistemas sin FHS>
+
 ---
 
 ## Tabla de contenido
@@ -29,6 +31,10 @@ Aplicación desarrollada en Python para centralizar la gestión de materias y ta
   - [Inicio de la interfaz gráfica](#3-inicio-de-la-interfaz-gráfica)
   - [Detener el proceso](#4-detener-el-proceso)
 - [Acceso remoto mediante Tailscale](#acceso-remoto-mediante-tailscale)
+- [Administración de servicios en Linux](#administración-de-servicios-en-linux)
+  - [Comandos disponibles](#comandos-disponibles)
+  - [Funcionamiento general](#funcionamiento-general)
+  - [Consideraciones y precauciones](#consideraciones-y-precauciones)
 
 ---
 
@@ -541,6 +547,48 @@ Esto detiene y deshabilita el servicio `tailscaled`.
 
 > **Aviso de seguridad:** Tailscale Funnel puede hacer que el servicio sea accesible desde Internet mediante un enlace público. Antes de habilitarlo, verifica que la aplicación no exponga información privada o datos académicos sensibles y que cuente con las medidas de acceso y protección adecuadas. Deshabilitar `tailscaled` detiene el servicio del cliente, pero si deseas administrar específicamente la publicación de Funnel, revisa también su estado y configuración con las herramientas de Tailscale.
 
-# Consideración:
+# Administración de servicios en Linux
 
-El archivo instalar.sh es solo una beta para añadir una funcion que permita instalar los archivos correspondientes en linux automaticamente y sin complicaciones en terminal, no se debe usar sin conocimientos previos por ahora!
+Univopus incorpora un script de administración (`Linux/instalar.sh`) que permite instalar, iniciar y detener los servicios del proyecto mediante comandos. Su funcionamiento se apoya en **systemd**, encargado de gestionar el backend en segundo plano, y en el servicio del sistema `tailscaled`, utilizado por Tailscale.
+
+## Comandos disponibles
+
+| Comando | Función |
+| :--- | :--- |
+| `bash Linux/instalar.sh instalar` | Instala el servicio `proyecto.service` y el lanzador gráfico `univopus.desktop`. También habilita el inicio automático del backend. |
+| `bash Linux/instalar.sh iniciar` | Inicia el backend de Univopus mediante systemd. |
+| `bash Linux/instalar.sh terminar` | Detiene el backend, sin eliminar su configuración ni desactivar el inicio automático. |
+| `bash Linux/instalar.sh iniciar tailscale` | Inicia el servicio de Tailscale. |
+| `bash Linux/instalar.sh terminar tailscale` | Detiene el servicio de Tailscale. |
+| `bash Linux/instalar.sh matar` | Intenta detener tanto el backend como Tailscale. |
+| `bash Linux/instalar.sh quitar` | Detiene y deshabilita el servicio de Univopus y elimina sus archivos de instalación (`.service` y `.desktop`). |
+| `bash Linux/instalar.sh ayuda` | Muestra la lista de comandos disponibles. |
+
+## Funcionamiento general
+
+- **Instalación:** identifica automáticamente la ubicación del proyecto, comprueba la existencia del entorno virtual, concede permisos de ejecución a los scripts y genera los archivos de configuración en los directorios correspondientes del usuario.
+- **Backend:** se administra mediante `proyecto.service`, lo que permite mantener Flask y el monitor concurrente funcionando en segundo plano sin depender de la ventana gráfica.
+- **Tailscale:** permite iniciar o detener el servicio de conexión de red mediante `systemctl`. Para configurar inicialmente la conexión del dispositivo puede ser necesario ejecutar `sudo tailscale up`.
+- **Detención general:** el comando `matar` intenta detener ambos servicios de manera independiente. Si uno falla, igualmente intenta detener el otro.
+
+## Consideraciones y precauciones
+
+> **Importante:** estos comandos administran servicios del sistema. Antes de ejecutarlos, asegúrate de comprender sus efectos.
+
+1. **Permisos administrativos:** las operaciones de Tailscale utilizan `sudo` porque administran un servicio del sistema. Es posible que soliciten la contraseña del usuario.
+
+2. **Diferencia entre detener y desinstalar:** `terminar` solamente detiene el backend. No elimina archivos ni desactiva el inicio automático. Para quitar la instalación se utiliza `quitar`.
+
+3. **Cuidado con Tailscale:** ejecutar `terminar tailscale` detiene `tailscaled` en todo el equipo, por lo que también puede interrumpir las conexiones de otros servicios que dependan de Tailscale.
+
+4. **Comando `matar`:** detiene los servicios administrados por systemd, pero no desinstala Tailscale ni elimina sus configuraciones. Tampoco garantiza detener procesos de Python iniciados manualmente fuera de systemd.
+
+5. **Rutas del proyecto:** si se mueve la carpeta de Univopus, se debe ejecutar nuevamente `instalar` para regenerar los archivos de configuración con la nueva ubicación.
+
+6. **Entorno virtual:** la instalación requiere que exista `.venv/bin/python` y que las dependencias del proyecto estén instaladas.
+
+7. **Configuración del servicio:** verifica que `proyecto.service` utilice las rutas correctas y que `Univopus_iniciar.sh` ejecute `backend.py`, para mantener el servidor sin modo debug.
+
+8. **Acceso remoto:** Tailscale Funnel puede publicar el servicio mediante un enlace accesible desde Internet. Antes de habilitarlo, comprueba que la aplicación no exponga información académica o datos privados sin protección.
+
+**Recomendación:** utiliza `iniciar` y `terminar` para administrar normalmente el backend. Reserva `matar` para situaciones en las que necesites detener tanto Univopus como el servicio de Tailscale. Utiliza `quitar` únicamente cuando desees retirar la instalación del sistema.
