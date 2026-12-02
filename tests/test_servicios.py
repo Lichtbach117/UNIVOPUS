@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from app.errores import (ErrorPersistencia, MateriaNoEncontrada, TareaNoEncontrada, ValidacionError)
+from app.errores import (ErrorPersistencia, MateriaNoEncontrada, NotaNoEncontrada, TareaNoEncontrada, ValidacionError)
 
 
 def test_crud_completo_materias(entorno_servicios):
@@ -120,3 +120,77 @@ def test_validaciones_tarea_y_eliminacion_en_cascada(entorno_servicios):
 
     with pytest.raises(TareaNoEncontrada):
         tareas.obtener(t.id)
+
+
+def test_purga_automatica_tareas_huerfanas_y_no_reutilizacion_id(entorno_servicios):
+    materias = entorno_servicios["materias"]
+    tareas = entorno_servicios["tareas"]
+    ruta_json = entorno_servicios["ruta_json"]
+
+    m1 = materias.crear("Arquitectura", creditos=3)
+    t1 = tareas.crear(m1.id, "Laboratorio memoria", date.today() + timedelta(days=2))
+
+    # Simula eliminación manual en materias.json dejando la tarea huérfana en SQLite
+    ruta_json.write_text("[]", encoding="utf-8")
+
+    # Al consultar o resumir, la tarea huérfana se purga automáticamente
+    assert tareas.listar() == []
+    assert tareas.resumen()["pendientes"] == 0
+    with pytest.raises(TareaNoEncontrada):
+        tareas.obtener(t1.id)
+
+    # Crear una nueva materia (reutiliza id=1) no debe heredar ninguna tarea vieja
+    m2 = materias.crear("Compiladores", creditos=3)
+    assert m2.id == 1
+    assert tareas.listar(materia_id=m2.id) == []
+
+
+def test_estrategias_ordenamiento_tablero(entorno_servicios):
+    materias = entorno_servicios["materias"]
+    tareas = entorno_servicios["tareas"]
+
+    m = materias.crear("Ingeniería de Software", creditos=3)
+    t_vencida = tareas.crear(m.id, "Entrega vencida", date.today() - timedelta(days=1), dificultad="media")
+    t_baja = tareas.crear(m.id, "Lectura breve", date.today() + timedelta(days=1), dificultad="baja")
+    t_alta = tareas.crear(m.id, "Proyecto crítico", date.today() + timedelta(days=2), dificultad="alta")
+
+    por_fecha = [t.id for t in tareas.tablero(orden="fecha")["pendiente"]]
+    assert por_fecha == [t_vencida.id, t_baja.id, t_alta.id]
+
+    por_dificultad = [t.id for t in tareas.tablero(orden="dificultad")["pendiente"]]
+    assert por_dificultad == [t_alta.id, t_vencida.id, t_baja.id]
+
+    por_urgencia = [t.id for t in tareas.tablero(orden="urgencia")["pendiente"]]
+    assert por_urgencia == [t_vencida.id, t_alta.id, t_baja.id]
+
+    with pytest.raises(ValidacionError):
+        tareas.tablero(orden="aleatorio")
+
+
+def test_crud_notas_y_desvinculacion_al_eliminar_materia(entorno_servicios):
+    materias = entorno_servicios["materias"]
+    notas = entorno_servicios["notas"]
+
+    m = materias.crear("Redes de Computadores", creditos=3)
+    n_general = notas.crear("Checklist final", "Revisar documentación y pruebas")
+    n_materia = notas.crear("Resumen TCP/IP", "Handshakes y puertos", materia_id=m.id)
+
+    assert len(notas.listar()) == 2
+    assert len(notas.listar(materia_id=m.id)) == 1
+
+    with pytest.raises(ValidacionError):
+        notas.crear("   ")
+    with pytest.raises(MateriaNoEncontrada):
+        notas.crear("Nota inválida", materia_id=999)
+
+    actualizada = notas.actualizar(n_general.id, "Checklist v1.0", "Todo validado")
+    assert actualizada.titulo == "Checklist v1.0"
+
+    # Al eliminar la materia, la nota vinculada pasa a General (materia_id=None)
+    materias.eliminar(m.id)
+    desvinculada = notas.obtener(n_materia.id)
+    assert desvinculada.materia_id is None
+
+    notas.eliminar(n_materia.id)
+    with pytest.raises(NotaNoEncontrada):
+        notas.obtener(n_materia.id)
