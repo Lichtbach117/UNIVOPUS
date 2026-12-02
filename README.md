@@ -347,6 +347,8 @@ Dentro del repositorio se encuentra la carpeta `Linux/`, que contiene los archiv
 | `Univopus_iniciar.sh` | Script de inicio del servidor. Debe activar el entorno virtual y ejecutar `backend.py` para el arranque sin debug. |
 | `Univopus_gui.sh` | Abre la interfaz de escritorio y, si encuentra el servicio de usuario instalado pero detenido, intenta iniciarlo antes de abrir la GUI. |
 | `interfaz.desktop` | Archivo de entrada para iniciar la aplicación desde un entorno gráfico. Debe apuntar a `Univopus_gui.sh` si se desea abrir la interfaz de escritorio. |
+| `instalar.sh` | Script para instalarcion automatica de archivos de autoinicio y demonios, ademas de administración de los mismos |
+
 
 Antes de configurar el inicio automático, revisa las rutas dentro de los archivos. Si el proyecto se encuentra en una ubicación diferente, actualiza las rutas correspondientes.
 
