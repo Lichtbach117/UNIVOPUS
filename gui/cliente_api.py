@@ -61,10 +61,9 @@ class ClienteAPI:
             except (ValueError, AttributeError):
                 mensaje_del_servidor = None
             raise ErrorAPI(
-                mensaje_del_servidor or f"El servidor respondió con el error {error.code}."
-            ) from error
+                mensaje_del_servidor or f"El backend respondió con el error {error.code}."            ) from error
         except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
-            raise ErrorAPI("No se pudo conectar con el servidor. ¿Está corriendo?") from error
+            raise ErrorAPI("No se pudo conectar con el backend. ¿Está corriendo?") from error
 
     def _pedir(self, metodo: str, ruta: str, datos_a_enviar: dict | None = None):
         """Envía una petición y devuelve el JSON de la respuesta ya convertido a Python.
@@ -85,7 +84,7 @@ class ClienteAPI:
         try:
             return json.loads(cuerpo_de_la_respuesta.decode("utf-8") or "null")
         except ValueError as error:
-            raise ErrorAPI("El servidor respondió algo que no es JSON.") from error
+            raise ErrorAPI("El backend respondió algo que no es JSON.") from error
 
     def comprobar_salud(self) -> bool:
         """Comprueba que el servidor responde.
