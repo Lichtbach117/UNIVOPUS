@@ -14,7 +14,7 @@ if __name__ == "__main__":
         app.monitor.iniciar()
         atexit.register(app.monitor.detener)
         print("Servidor local de Flask levantado en: http://127.0.0.1:5000/")
-        print("Servidor web levantado en: https://lichtbach.tail110e87.ts.net/")
+        print("Servidor web levantado en: https://ejemplo.tail110e87.ts.net/")
         url_publica = os.environ.get("UNIVOPUS_PUBLIC_URL")
         if url_publica:
             print(f"Acceso remoto configurado en: {url_publica}")

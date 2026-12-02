@@ -550,7 +550,7 @@ Los siguientes comandos corresponden a distribuciones basadas en Arch Linux que 
 
 El enlace registrado para acceder a la aplicación es:
 
-<https://lichtbach.tail110e87.ts.net/>
+<https://ejemplo.tail110e87.ts.net/>
 
 ## Deshabilitar Tailscale
 
