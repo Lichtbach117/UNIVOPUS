@@ -1,9 +1,37 @@
 {
-    "ultima_revision": "2026-12-01 11:34:50",
-    "ciclos_ejecutados": 383,
+    "ultima_revision": "2026-12-01 18:00:06",
+    "ciclos_ejecutados": 40,
     "hilo": "MonitorTareas-BG",
-    "total_vencidas": 0,
-    "total_proximas": 0,
-    "alertas": [],
+    "total_vencidas": 1,
+    "total_proximas": 2,
+    "alertas": [
+        {
+            "tarea_id": 3,
+            "titulo": "Estudiar para el parcial",
+            "materia": "(materia no encontrada)",
+            "fecha_limite": "2026-11-30",
+            "dificultad": "media",
+            "nivel": "vencida",
+            "plazo": "Vencida hace 1 día"
+        },
+        {
+            "tarea_id": 2,
+            "titulo": "Proyecto final",
+            "materia": "(materia no encontrada)",
+            "fecha_limite": "2026-12-02",
+            "dificultad": "alta",
+            "nivel": "proxima",
+            "plazo": "Vence mañana"
+        },
+        {
+            "tarea_id": 5,
+            "titulo": "Proyecto final",
+            "materia": "(materia no encontrada)",
+            "fecha_limite": "2026-12-03",
+            "dificultad": "alta",
+            "nivel": "proxima",
+            "plazo": "Vence en 2 días"
+        }
+    ],
     "ultimo_error": null
 }

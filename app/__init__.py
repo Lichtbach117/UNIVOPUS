@@ -19,6 +19,7 @@ from app.persistencia.materia_repositorio import MateriaRepositorio
 from app.persistencia.nota_repositorio import NotaRepositorio
 from app.persistencia.tarea_repositorio import TareaRepositorio
 from app.utilidades.monitor_tareas import MonitorTareas
+from app.Interfaz import rutas_api
 
 
 def create_app(ruta_json=None, url_bd=None, ruta_alertas=None, dir_salida=None, ruta_notas=None ,iniciar_monitor=False):
@@ -78,6 +79,7 @@ def create_app(ruta_json=None, url_bd=None, ruta_alertas=None, dir_salida=None, 
     app.register_blueprint(rutas_calendario.crear_blueprint(materias, tareas))
     app.register_blueprint(rutas_notas.crear_blueprint(materias, notas))
     app.register_blueprint(rutas_exportacion.crear_blueprint(materias, tareas, dir_salida, monitor))
+    app.register_blueprint(rutas_api.crear_blueprint(materias, tareas, monitor))
 
     @app.errorhandler(NoEncontrado)
     def no_encontrado(error):
