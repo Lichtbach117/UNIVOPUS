@@ -119,7 +119,8 @@ La siguiente estructura refleja la organización del repositorio, incluyendo el 
 │   ├── interfaz.desktop                # Acceso de inicio desde el entorno gráfico
 │   ├── proyecto.service                # Servicio de usuario de systemd
 │   ├── Univopus_gui.sh                 # Inicia el servicio si hace falta y abre la GUI
-│   └── Univopus_iniciar.sh             # Script de inicio del servidor
+│   ├── Univopus_iniciar.sh             # Script de inicio del servidor
+│   ├── Instalar.sh                     # Script para el manejo de los procesos y demonios de inicio y segundo plano
 │   └── univopus.jpg                    # Imagen para el gestor de aplicación
 ├── tests/
 │   ├── conftest.py                     # Configuración y fixtures de pruebas

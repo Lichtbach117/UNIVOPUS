@@ -19,13 +19,13 @@
     <a class="marca" href="{{ url_for('inicio.index') }}">Univopus</a>
     <p class="subtitulo">funciones</p>
     <nav>
-      <a class="item{% if request.endpoint == 'inicio.index' %} activo{% endif %}" href="{{ url_for('inicio.index') }}"><span class="letra">a</span>Inicio</a>
-      <a class="item{% if request.endpoint in ('tareas.nueva', 'tareas.editar') %} activo{% endif %}" href="{{ url_for('tareas.nueva') }}"><span class="letra">b</span>Registrar tarea</a>
-      <a class="item{% if request.endpoint == 'tareas.estado' %} activo{% endif %}" href="{{ url_for('tareas.estado') }}"><span class="letra">c</span>Administrar estado</a>
-      <a class="item{% if request.endpoint and request.endpoint.startswith('materias.') %} activo{% endif %}" href="{{ url_for('materias.lista') }}"><span class="letra">d</span>Materias</a>
-      <a class="item{% if request.endpoint and request.endpoint.startswith('calendario.') %} activo{% endif %}" href="{{ url_for('calendario.vista') }}"><span class="letra">e</span>Calendario</a>
-      <a class="item{% if request.endpoint and request.endpoint.startswith('notas.') %} activo{% endif %}" href="{{ url_for('notas.lista') }}"><span class="letra">f</span>Notas</a>
-      <a class="item{% if request.endpoint and request.endpoint.startswith('descargas.') %} activo{% endif %}" href="{{ url_for('descargas.vista') }}"><span class="letra">g</span>Descargas</a>
+      <a class="item{% if request.endpoint == 'inicio.index' %} activo{% endif %}" href="{{ url_for('inicio.index') }}"></span>Inicio</a>
+      <a class="item{% if request.endpoint in ('tareas.nueva', 'tareas.editar') %} activo{% endif %}" href="{{ url_for('tareas.nueva') }}"></span>Registrar tarea</a>
+      <a class="item{% if request.endpoint == 'tareas.estado' %} activo{% endif %}" href="{{ url_for('tareas.estado') }}"></span>Administrar estado</a>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('materias.') %} activo{% endif %}" href="{{ url_for('materias.lista') }}"></span>Materias</a>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('calendario.') %} activo{% endif %}" href="{{ url_for('calendario.vista') }}"></span>Calendario</a>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('notas.') %} activo{% endif %}" href="{{ url_for('notas.lista') }}"></span>Notas</a>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('descargas.') %} activo{% endif %}" href="{{ url_for('descargas.vista') }}"></span>Descargas</a>
     </nav>
     <button type="button" id="btn-tema" class="boton-tema">Modo oscuro</button>
   </aside>
