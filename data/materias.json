@@ -1,13 +1,5 @@
 [
     {
-        "nombre": "Cálculo",
-        "creditos": 3,
-        "info_tecnica": "",
-        "profesor_nombre": "Leal",
-        "profesor_correo": "",
-        "id": 1
-    },
-    {
         "nombre": "Programación avanzada",
         "creditos": 3,
         "info_tecnica": "",

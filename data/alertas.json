@@ -1,19 +1,9 @@
 {
-    "ultima_revision": "2026-12-02 00:23:41",
-    "ciclos_ejecutados": 92,
+    "ultima_revision": "2026-12-02 09:38:18",
+    "ciclos_ejecutados": 2,
     "hilo": "MonitorTareas-BG",
     "total_vencidas": 0,
-    "total_proximas": 1,
-    "alertas": [
-        {
-            "tarea_id": 1,
-            "titulo": "Estudiar para el examen",
-            "materia": "Cálculo",
-            "fecha_limite": "2026-12-04",
-            "dificultad": "alta",
-            "nivel": "proxima",
-            "plazo": "Vence en 2 días"
-        }
-    ],
+    "total_proximas": 0,
+    "alertas": [],
     "ultimo_error": null
 }
