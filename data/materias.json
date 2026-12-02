@@ -22,13 +22,5 @@
         "profesor_nombre": "",
         "profesor_correo": "",
         "id": 3
-    },
-    {
-        "nombre": "Ciencias de la Computación 1",
-        "creditos": 3,
-        "info_tecnica": "",
-        "profesor_nombre": "Malaver",
-        "profesor_correo": "",
-        "id": 4
     }
 ]
