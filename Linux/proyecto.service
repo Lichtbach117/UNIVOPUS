@@ -3,8 +3,8 @@ Description=Univopus Python
 After=network.target
 
 [Service]
-ExecStart=/home/jeanpierre/programacion-avanzada-proyecto-final-programacion-avanzada-group-2/Linux/Univopus_iniciar.sh
-WorkingDirectory=/home/jeanpierre/programacion-avanzada-proyecto-final-programacion-avanzada-group-2
+ExecStart=/home/jeanpierre/UNIVOPUS/Linux/Univopus_iniciar.sh
+WorkingDirectory=/home/jeanpierre/UNIVOPUS
 Restart=on-failure
 
 [Install]

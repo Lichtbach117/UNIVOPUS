@@ -14,5 +14,13 @@
         "profesor_nombre": "",
         "profesor_correo": "",
         "id": 3
+    },
+    {
+        "nombre": "calculo integral",
+        "creditos": 3,
+        "info_tecnica": "",
+        "profesor_nombre": "",
+        "profesor_correo": "",
+        "id": 4
     }
 ]

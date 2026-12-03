@@ -1,0 +1,70 @@
+{
+    "aplicacion": "Univopus",
+    "generado_en": "2026-12-02T20:11:55",
+    "total_materias": 3,
+    "total_tareas": 3,
+    "materias": [
+        {
+            "nombre": "Analisis de sistemas",
+            "creditos": 2,
+            "info_tecnica": "",
+            "profesor_nombre": "",
+            "profesor_correo": "",
+            "id": 3
+        },
+        {
+            "nombre": "calculo integral",
+            "creditos": 3,
+            "info_tecnica": "",
+            "profesor_nombre": "",
+            "profesor_correo": "",
+            "id": 4
+        },
+        {
+            "nombre": "Programación avanzada",
+            "creditos": 3,
+            "info_tecnica": "",
+            "profesor_nombre": "",
+            "profesor_correo": "",
+            "id": 2
+        }
+    ],
+    "tareas": [
+        {
+            "id": 1,
+            "materia_id": 3,
+            "materia": "Analisis de sistemas",
+            "titulo": "prueba",
+            "descripcion": "",
+            "fecha_limite": "2026-12-09",
+            "estado": "pendiente",
+            "dificultad": "media",
+            "fecha_creacion": "2026-12-02T00:54:15",
+            "fecha_completada": null
+        },
+        {
+            "id": 2,
+            "materia_id": 4,
+            "materia": "calculo integral",
+            "titulo": "Solucion de ejercicios del libro",
+            "descripcion": "pag 117 ejercicios del 1 al 10",
+            "fecha_limite": "2026-12-09",
+            "estado": "en_progreso",
+            "dificultad": "media",
+            "fecha_creacion": "2026-12-02T20:09:34",
+            "fecha_completada": null
+        },
+        {
+            "id": 3,
+            "materia_id": 2,
+            "materia": "Programación avanzada",
+            "titulo": "examen final",
+            "descripcion": "",
+            "fecha_limite": "2026-12-10",
+            "estado": "en_progreso",
+            "dificultad": "alta",
+            "fecha_creacion": "2026-12-02T20:10:53",
+            "fecha_completada": null
+        }
+    ]
+}

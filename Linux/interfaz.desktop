@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Icon=/home/jeanpierre/programacion-avanzada-proyecto-final-programacion-avanzada-group-2/Linux/univopus.jpg
+Icon=/home/jeanpierre/UNIVOPUS/Linux/univopus.jpg
 Name=Univopus
-Exec=/home/jeanpierre/programacion-avanzada-proyecto-final-programacion-avanzada-group-2/Linux/Univopus_gui.sh
+Exec=/home/jeanpierre/UNIVOPUS/Linux/Univopus_gui.sh
 Terminal=false
