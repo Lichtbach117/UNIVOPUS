@@ -1,6 +1,7 @@
 """Pantalla de administrar estado: tres columnas de tareas, como el tablero de la versión web (función c)."""
 from tkinter import messagebox, ttk
 
+from gui import estilos
 from gui.constantes import ESTADOS_DISPONIBLES, NOMBRE_DE_CADA_ESTADO, TITULO_DE_COLUMNA_POR_ESTADO
 from gui.vistas.vista_base import VistaBase
 
@@ -66,7 +67,7 @@ class VistaEstadoTareas(VistaBase):
                 text=f"Mover a {nombre_visible}",
                 command=lambda estado_destino=clave_del_estado: self._mover_a(estado_destino),
             ).pack(side="left", padx=(0, 6))
-        ttk.Button(fila_de_botones, text="Eliminar", command=self._eliminar).pack(side="right")
+        ttk.Button(fila_de_botones, text="Eliminar", style="Peligro.TButton", command=self._eliminar).pack(side="right")
         ttk.Button(fila_de_botones, text="Editar", command=self._editar).pack(side="right", padx=6)
 
     def actualizar(self) -> None:
@@ -92,10 +93,14 @@ class VistaEstadoTareas(VistaBase):
         for clave_del_estado, tabla_de_columna in self._tablas_por_estado.items():
             tabla_de_columna.delete(*tabla_de_columna.get_children())
             tareas_de_la_columna = [tarea for tarea in tareas if tarea["estado"] == clave_del_estado]
-            for tarea in tareas_de_la_columna:
+            for posicion, tarea in enumerate(tareas_de_la_columna):
+                etiquetas = [estilos.etiqueta_de_fila(posicion)]
+                if tarea["vencida"] and tarea["estado"] != "completada":
+                    etiquetas.append("vencida")
                 tabla_de_columna.insert(
-                    "", "end", iid=str(tarea["id"]), values=(tarea["titulo"], tarea["plazo"])
+                    "", "end", iid=str(tarea["id"]), tags=etiquetas, values=(tarea["titulo"], tarea["plazo"])
                 )
+            estilos.recolorear_widgets_clasicos(tabla_de_columna)
             self._marcos_de_columnas[clave_del_estado].config(
                 text=f"{TITULO_DE_COLUMNA_POR_ESTADO[clave_del_estado]} ({len(tareas_de_la_columna)})"
             )

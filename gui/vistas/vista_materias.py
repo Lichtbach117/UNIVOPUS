@@ -1,6 +1,7 @@
 """Pantalla de información de materias: lista, formulario y edición (función d)."""
 from tkinter import messagebox, ttk
 
+from gui import estilos
 from gui.vistas.vista_base import VistaBase
 
 CAMPOS_DEL_FORMULARIO = (
@@ -42,7 +43,7 @@ class VistaMaterias(VistaBase):
         fila_de_acciones = ttk.Frame(self)
         fila_de_acciones.pack(fill="x", pady=6)
         ttk.Button(fila_de_acciones, text="Editar seleccionada", command=self._cargar_para_editar).pack(side="left")
-        ttk.Button(fila_de_acciones, text="Eliminar seleccionada", command=self._eliminar).pack(side="right")
+        ttk.Button(fila_de_acciones, text="Eliminar seleccionada", style="Peligro.TButton", command=self._eliminar).pack(side="right")
 
         self._marco_del_formulario = ttk.LabelFrame(self, text="Nueva materia", padding=10)
         self._marco_del_formulario.pack(fill="x", pady=(8, 0))
@@ -59,7 +60,9 @@ class VistaMaterias(VistaBase):
         fila_de_botones = ttk.Frame(self._marco_del_formulario)
         fila_de_botones.grid(row=len(CAMPOS_DEL_FORMULARIO), column=1, sticky="e", pady=6)
         ttk.Button(fila_de_botones, text="Limpiar", command=self._limpiar_formulario).pack(side="left", padx=6)
-        self._boton_guardar = ttk.Button(fila_de_botones, text="Agregar materia", command=self._guardar)
+        self._boton_guardar = ttk.Button(
+            fila_de_botones, text="Agregar materia", style="Primario.TButton", command=self._guardar
+        )
         self._boton_guardar.pack(side="left")
 
     def actualizar(self) -> None:
@@ -69,11 +72,12 @@ class VistaMaterias(VistaBase):
             return
         self._materias_por_identificador = {materia["id"]: materia for materia in materias}
         self._tabla_de_materias.delete(*self._tabla_de_materias.get_children())
-        for materia in materias:
+        for posicion, materia in enumerate(materias):
             self._tabla_de_materias.insert(
-                "", "end", iid=str(materia["id"]),
+                "", "end", iid=str(materia["id"]), tags=(estilos.etiqueta_de_fila(posicion),),
                 values=(materia["nombre"], materia["creditos"], materia["profesor_nombre"] or "—"),
             )
+        estilos.recolorear_widgets_clasicos(self._tabla_de_materias)
 
     def _materia_seleccionada(self) -> dict | None:
         """Entrega la materia seleccionada en la tabla.

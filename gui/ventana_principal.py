@@ -6,6 +6,7 @@ import tkinter
 import webbrowser
 from tkinter import ttk
 
+from gui import estilos
 from gui.cliente_api import ClienteAPI, ErrorAPI
 from gui.constantes import (
     COLOR_DE_CONEXION_ACTIVA,
@@ -15,21 +16,27 @@ from gui.constantes import (
     INTERVALO_DE_COMPROBACION_EN_MILISEGUNDOS,
     INTERVALO_DE_LECTURA_DE_RESULTADOS_EN_MILISEGUNDOS,
 )
+from gui.vistas.vista_calendario import VistaCalendario
+from gui.vistas.vista_calificaciones import VistaCalificaciones
 from gui.vistas.vista_descargas import VistaDescargas
 from gui.vistas.vista_estado_tareas import VistaEstadoTareas
 from gui.vistas.vista_inicio import VistaInicio
 from gui.vistas.vista_materias import VistaMaterias
+from gui.vistas.vista_notas import VistaNotas
 from gui.vistas.vista_registrar_tarea import VistaRegistrarTarea
 
 DIRECCION_DEL_SERVIDOR = os.environ.get("UNIVOPUS_DIRECCION", DIRECCION_POR_DEFECTO)
 
-# (nombre de la pantalla, letra de la función en la barra lateral, texto del botón)
+# (nombre de la pantalla, texto del botón); el mismo orden que el menú de la versión web
 FUNCIONES_DE_LA_BARRA_LATERAL = (
-    ("inicio", "", "Inicio"),
-    ("registrar_tarea", "", "Registrar tarea"),
-    ("estado_tareas", "", "Administrar estado"),
-    ("materias", "", "Materias"),
-    ("descargas", "", "Descargas"),
+    ("inicio", "Inicio"),
+    ("registrar_tarea", "Registrar tarea"),
+    ("estado_tareas", "Administrar estado"),
+    ("materias", "Materias"),
+    ("calendario", "Calendario"),
+    ("notas", "Notas"),
+    ("calificaciones", "Calificaciones"),
+    ("descargas", "Descargas"),
 )
 
 class VentanaPrincipal(tkinter.Tk):
@@ -48,10 +55,9 @@ class VentanaPrincipal(tkinter.Tk):
         """
         super().__init__()
         self.title("Univopus")
-        self.geometry("1100x680")
-        self.minsize(880, 580)
-        ttk.Style(self).theme_use("clam")
-        self._color_de_texto_normal = ttk.Style(self).lookup("TLabel", "foreground") or "black"
+        self.geometry("1180x760")
+        self.minsize(1040, 680)
+        estilos.aplicar_tema(self, estilos.leer_modo_guardado())
 
         direccion_elegida = direccion_del_servidor or DIRECCION_DEL_SERVIDOR
         self._direccion_local = direccion_elegida.rstrip("/") + "/"
@@ -63,6 +69,7 @@ class VentanaPrincipal(tkinter.Tk):
         self._resultados_de_conexion = queue.Queue()
         self._identificador_del_ciclo_de_comprobacion = None
         self._identificador_de_la_lectura_de_resultados = None
+        self._botones_de_la_barra = {}
 
         self.columnconfigure(1, weight=1)
         self.rowconfigure(0, weight=1)
@@ -78,12 +85,16 @@ class VentanaPrincipal(tkinter.Tk):
             "registrar_tarea": VistaRegistrarTarea(zona_de_contenido, self),
             "estado_tareas": VistaEstadoTareas(zona_de_contenido, self),
             "materias": VistaMaterias(zona_de_contenido, self),
+            "calendario": VistaCalendario(zona_de_contenido, self),
+            "notas": VistaNotas(zona_de_contenido, self),
+            "calificaciones": VistaCalificaciones(zona_de_contenido, self),
             "descargas": VistaDescargas(zona_de_contenido, self),
         }
         for pantalla in self._pantallas.values():
             pantalla.grid(row=0, column=0, sticky="nsew")
 
         self._crear_barra_de_estado()
+        estilos.recolorear_widgets_clasicos(self)
         self._nombre_de_pantalla_actual = "inicio"
         self.mostrar("inicio")
 
@@ -91,42 +102,62 @@ class VentanaPrincipal(tkinter.Tk):
         self._recoger_resultados_de_conexion()
 
     def _crear_barra_lateral(self) -> None:
-        """Dibuja la barra lateral con un botón por función y los botones para abrir el navegador."""
-        barra_lateral = ttk.Frame(self, padding=12)
+        """Dibuja la barra lateral oscura: un botón por función, tema y botones para abrir el navegador."""
+        barra_lateral = ttk.Frame(self, style="Barra.TFrame", padding=(10, 16))
         barra_lateral.grid(row=0, column=0, sticky="ns")
-        ttk.Label(barra_lateral, text="Univopus", font=("TkDefaultFont", 14, "bold")).pack(anchor="w")
-        ttk.Label(barra_lateral, text="funciones").pack(anchor="w", pady=(0, 10))
-        for nombre_de_pantalla, letra_de_la_funcion, texto_del_boton in FUNCIONES_DE_LA_BARRA_LATERAL:
-            ttk.Button(
+        ttk.Label(barra_lateral, text="Univopus", style="BarraTitulo.TLabel").pack(anchor="w", padx=6)
+        ttk.Label(barra_lateral, text="GESTOR ACADÉMICO", style="BarraApagado.TLabel").pack(anchor="w", padx=6, pady=(0, 14))
+        for nombre_de_pantalla, texto_del_boton in FUNCIONES_DE_LA_BARRA_LATERAL:
+            boton = ttk.Button(
                 barra_lateral,
-                text=f"{letra_de_la_funcion}   {texto_del_boton}",
-                width=20,
+                text=texto_del_boton,
+                width=17,
+                style="Barra.TButton",
                 command=lambda pantalla_elegida=nombre_de_pantalla: self.mostrar(pantalla_elegida),
-            ).pack(pady=2)
-        
-        ttk.Separator(barra_lateral).pack(fill="x", pady=12)
-        ttk.Button(
-            barra_lateral, text="Actualizar", width=20, command=self.actualizar_pantalla_actual
-        ).pack()
+            )
+            boton.pack(fill="x", pady=1)
+            self._botones_de_la_barra[nombre_de_pantalla] = boton
 
-        ttk.Separator(barra_lateral).pack(fill="x", pady=12)
-        ttk.Label(barra_lateral, text="abrir en el navegador").pack(anchor="w", pady=(0, 6))
+        ttk.Separator(barra_lateral, style="Barra.TSeparator").pack(fill="x", pady=12)
         ttk.Button(
-            barra_lateral, text="Link local", width=20, command=self.abrir_enlace_local
-        ).pack(pady=2)
+            barra_lateral, text="Actualizar", style="Barra.TButton", command=self.actualizar_pantalla_actual
+        ).pack(fill="x", pady=1)
+        self._boton_de_tema = ttk.Button(
+            barra_lateral, style="Barra.TButton", command=self.cambiar_tema
+        )
+        self._boton_de_tema.pack(fill="x", pady=1)
+        self._escribir_texto_del_boton_de_tema()
+
+        ttk.Separator(barra_lateral, style="Barra.TSeparator").pack(fill="x", pady=12)
+        ttk.Label(barra_lateral, text="ABRIR EN EL NAVEGADOR", style="BarraApagado.TLabel").pack(anchor="w", padx=6, pady=(0, 4))
         ttk.Button(
-            barra_lateral, text="Link Tailscale", width=20, command=self.abrir_enlace_de_tailscale
-        ).pack(pady=2)
+            barra_lateral, text="Link local", style="Barra.TButton", command=self.abrir_enlace_local
+        ).pack(fill="x", pady=1)
+        ttk.Button(
+            barra_lateral, text="Link Tailscale", style="Barra.TButton", command=self.abrir_enlace_de_tailscale
+        ).pack(fill="x", pady=1)
+
+    def _escribir_texto_del_boton_de_tema(self) -> None:
+        """Pone en el botón de tema la acción que hará al pulsarlo (pasar a oscuro o a claro)."""
+        self._boton_de_tema.config(text="Modo claro" if estilos.modo() == "oscuro" else "Modo oscuro")
+
+    def cambiar_tema(self) -> None:
+        """Alterna entre el modo claro y el oscuro, lo recuerda y vuelve a dibujar la pantalla actual."""
+        nuevo_modo = "claro" if estilos.modo() == "oscuro" else "oscuro"
+        estilos.aplicar_tema(self, nuevo_modo)
+        estilos.guardar_modo(nuevo_modo)
+        self._escribir_texto_del_boton_de_tema()
+        self.actualizar_pantalla_actual()
 
     def _crear_barra_de_estado(self) -> None:
         """Dibuja la barra inferior: indicador de conexión a la izquierda y avisos a su lado."""
-        barra_de_estado = ttk.Frame(self, padding=(10, 4))
+        barra_de_estado = ttk.Frame(self, style="Estado.TFrame", padding=(12, 6))
         barra_de_estado.grid(row=1, column=0, columnspan=2, sticky="ew")
-        self._punto_de_conexion = ttk.Label(barra_de_estado, text="●")
+        self._punto_de_conexion = ttk.Label(barra_de_estado, text="●", style="Estado.TLabel")
         self._punto_de_conexion.pack(side="left")
-        self._etiqueta_de_conexion = ttk.Label(barra_de_estado, text="Comprobando conexión…")
+        self._etiqueta_de_conexion = ttk.Label(barra_de_estado, text="Comprobando conexión…", style="Estado.TLabel")
         self._etiqueta_de_conexion.pack(side="left", padx=(4, 16))
-        self._etiqueta_de_estado = ttk.Label(barra_de_estado, text="", anchor="w")
+        self._etiqueta_de_estado = ttk.Label(barra_de_estado, text="", anchor="w", style="Estado.TLabel")
         self._etiqueta_de_estado.pack(side="left", fill="x", expand=True)
 
     # ------------------------------------------------------------------ navegación
@@ -134,10 +165,12 @@ class VentanaPrincipal(tkinter.Tk):
         """Muestra una pantalla y le pide que se actualice con los datos del servidor.
 
         Args:
-            nombre_de_pantalla (str): "inicio", "registrar_tarea", "estado_tareas", "materias"
-                o "descargas".
+            nombre_de_pantalla (str): "inicio", "registrar_tarea", "estado_tareas", "materias",
+                "calendario", "notas", "calificaciones" o "descargas".
         """
         self._nombre_de_pantalla_actual = nombre_de_pantalla
+        for nombre, boton in self._botones_de_la_barra.items():
+            boton.config(style="BarraActivo.TButton" if nombre == nombre_de_pantalla else "Barra.TButton")
         pantalla = self._pantallas[nombre_de_pantalla]
         pantalla.tkraise()
         pantalla.actualizar()
@@ -222,9 +255,7 @@ class VentanaPrincipal(tkinter.Tk):
         """
         if conectado:
             self._punto_de_conexion.config(foreground=COLOR_DE_CONEXION_ACTIVA)
-            self._etiqueta_de_conexion.config(
-                text="Conectado al backend", foreground=self._color_de_texto_normal
-            )
+            self._etiqueta_de_conexion.config(text="Conectado al backend", foreground="")
         else:
             self._ultimo_motivo_sin_conexion = motivo
             if self._etiqueta_de_estado.cget("text") == motivo:

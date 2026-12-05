@@ -1,6 +1,7 @@
 """Pantalla de inicio: contadores, estado del monitor y tareas próximas (función a)."""
 from tkinter import ttk
 
+from gui import estilos
 from gui.vistas.vista_base import VistaBase
 
 
@@ -20,16 +21,18 @@ class VistaInicio(VistaBase):
         fila_de_contadores = ttk.Frame(self)
         fila_de_contadores.pack(fill="x", pady=(0, 12))
         self._etiquetas_de_contadores = {}
-        for clave_del_contador, titulo_del_contador in (
-            ("pendientes", "Pendientes"),
-            ("en_progreso", "En progreso"),
-            ("vencidas", "Vencidas"),
-            ("completadas", "Completadas"),
-        ):
-            marco_del_contador = ttk.LabelFrame(fila_de_contadores, text=titulo_del_contador, padding=12)
-            marco_del_contador.pack(side="left", expand=True, fill="x", padx=4)
-            etiqueta_del_numero = ttk.Label(marco_del_contador, text="0", font=("TkDefaultFont", 24, "bold"))
-            etiqueta_del_numero.pack()
+        for posicion, (clave_del_contador, titulo_del_contador, estilo_de_la_cifra) in enumerate((
+            ("pendientes", "Pendientes", "ContadorPendientes.TLabel"),
+            ("en_progreso", "En progreso", "ContadorProgreso.TLabel"),
+            ("vencidas", "Vencidas", "ContadorVencidas.TLabel"),
+            ("completadas", "Completadas", "ContadorCompletadas.TLabel"),
+        )):
+            fila_de_contadores.columnconfigure(posicion, weight=1, uniform="contadores")
+            marco_del_contador = ttk.Frame(fila_de_contadores, style="Tarjeta.TFrame", padding=(16, 12))
+            marco_del_contador.grid(row=0, column=posicion, sticky="ew", padx=(0 if posicion == 0 else 8, 0))
+            ttk.Label(marco_del_contador, text=titulo_del_contador, style="Tarjeta.Apagado.TLabel").pack(anchor="w")
+            etiqueta_del_numero = ttk.Label(marco_del_contador, text="0", style=estilo_de_la_cifra)
+            etiqueta_del_numero.pack(anchor="w")
             self._etiquetas_de_contadores[clave_del_contador] = etiqueta_del_numero
 
         marco_del_monitor = ttk.LabelFrame(self, text="Monitor de alertas en segundo plano", padding=10)
@@ -38,9 +41,9 @@ class VistaInicio(VistaBase):
         self._etiqueta_del_monitor.pack(side="left")
         ttk.Button(marco_del_monitor, text="Revisar ahora", command=self._revisar_ahora).pack(side="right")
 
-        ttk.Label(
-            self, text="Tareas que más cerca están de vencer", font=("TkDefaultFont", 12, "bold")
-        ).pack(anchor="w", pady=(0, 6))
+        ttk.Label(self, text="Tareas que más cerca están de vencer", style="Subtitulo.TLabel").pack(
+            anchor="w", pady=(0, 6)
+        )
         self._tabla_de_proximas = ttk.Treeview(
             self, columns=("tarea", "materia", "fecha_limite", "plazo"), show="headings", height=9
         )
@@ -68,12 +71,16 @@ class VistaInicio(VistaBase):
         self._mostrar_estado_del_monitor(estado_del_monitor)
 
         self._tabla_de_proximas.delete(*self._tabla_de_proximas.get_children())
-        for tarea in resumen["proximas"]:
+        for posicion, tarea in enumerate(resumen["proximas"]):
             nombre_de_la_materia = nombre_por_identificador.get(tarea["materia_id"], "(materia no encontrada)")
+            etiquetas = [estilos.etiqueta_de_fila(posicion)]
+            if tarea["vencida"]:
+                etiquetas.append("vencida")
             self._tabla_de_proximas.insert(
-                "", "end",
+                "", "end", tags=etiquetas,
                 values=(tarea["titulo"], nombre_de_la_materia, tarea["fecha_limite"], tarea["plazo"]),
             )
+        estilos.recolorear_widgets_clasicos(self._tabla_de_proximas)
 
     def _mostrar_estado_del_monitor(self, estado_del_monitor: dict) -> None:
         """Escribe en el cuadro del monitor su estado, ciclos y última revisión.

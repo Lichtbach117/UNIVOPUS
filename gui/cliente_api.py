@@ -240,6 +240,114 @@ class ClienteAPI:
         """
         return self._pedir("DELETE", f"/api/tareas/{tarea_id}")
 
+    def listar_notas(self, materia_id: int | None = None) -> list[dict]:
+        """Pide los apuntes (notas de texto), opcionalmente solo los de una materia.
+
+        Args:
+            materia_id (int | None): si se indica, solo los apuntes de esa materia.
+
+        Returns:
+            list[dict]: los apuntes.
+        """
+        ruta = "/api/notas"
+        if materia_id is not None:
+            ruta += f"?materia={materia_id}"
+        return self._pedir("GET", ruta)
+
+    def crear_nota(self, **campos_de_la_nota) -> dict:
+        """Crea un apunte.
+
+        Args:
+            **campos_de_la_nota: titulo, contenido y materia_id (puede ser None).
+
+        Returns:
+            dict: el apunte creado.
+
+        Raises:
+            ErrorAPI: si algún dato no es válido.
+        """
+        return self._pedir("POST", "/api/notas", campos_de_la_nota)
+
+    def editar_nota(self, nota_id: int, **campos_de_la_nota) -> dict:
+        """Modifica un apunte existente.
+
+        Args:
+            nota_id (int): id del apunte.
+            **campos_de_la_nota: titulo, contenido y materia_id (puede ser None).
+
+        Returns:
+            dict: el apunte ya modificado.
+        """
+        return self._pedir("PUT", f"/api/notas/{nota_id}", campos_de_la_nota)
+
+    def eliminar_nota(self, nota_id: int) -> dict:
+        """Elimina un apunte.
+
+        Args:
+            nota_id (int): id del apunte.
+
+        Returns:
+            dict: {"eliminada": True}.
+        """
+        return self._pedir("DELETE", f"/api/notas/{nota_id}")
+
+    def listar_calificaciones(self) -> list[dict]:
+        """Pide, por materia, el resumen de notas y lo que necesita en el parcial final.
+
+        Returns:
+            list[dict]: una lista de {"materia": ..., "resumen": ...}.
+        """
+        return self._pedir("GET", "/api/calificaciones")
+
+    def obtener_calificaciones_de_materia(self, materia_id: int) -> dict:
+        """Pide las evaluaciones de una materia y el cálculo del parcial final.
+
+        Args:
+            materia_id (int): id de la materia.
+
+        Returns:
+            dict: {"materia": ..., "evaluaciones": [...], "resumen": {...}}.
+        """
+        return self._pedir("GET", f"/api/materias/{materia_id}/calificaciones")
+
+    def crear_evaluacion(self, materia_id: int, **campos_de_la_evaluacion) -> dict:
+        """Agrega una evaluación (porcentaje y nota) a una materia.
+
+        Args:
+            materia_id (int): id de la materia.
+            **campos_de_la_evaluacion: nombre, porcentaje y nota (vacía si aún no se conoce).
+
+        Returns:
+            dict: la evaluación creada.
+
+        Raises:
+            ErrorAPI: si algún dato no es válido o los porcentajes pasan de 70 %.
+        """
+        return self._pedir("POST", f"/api/materias/{materia_id}/evaluaciones", campos_de_la_evaluacion)
+
+    def editar_evaluacion(self, evaluacion_id: int, **campos_de_la_evaluacion) -> dict:
+        """Modifica el nombre, porcentaje y nota de una evaluación.
+
+        Args:
+            evaluacion_id (int): id de la evaluación.
+            **campos_de_la_evaluacion: nombre, porcentaje y nota.
+
+        Returns:
+            dict: la evaluación ya modificada.
+        """
+        return self._pedir("PUT", f"/api/evaluaciones/{evaluacion_id}", campos_de_la_evaluacion)
+
+    def eliminar_evaluacion(self, evaluacion_id: int) -> dict:
+        """Elimina una evaluación.
+
+        Args:
+            evaluacion_id (int): id de la evaluación.
+
+        Returns:
+            dict: {"eliminada": True}.
+        """
+        return self._pedir("DELETE", f"/api/evaluaciones/{evaluacion_id}")
+
     def descargar_exportacion(self, formato: str) -> tuple[str, bytes]:
         """Descarga una exportación del servidor (GET /descargas/<formato>).
 

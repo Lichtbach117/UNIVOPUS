@@ -59,7 +59,7 @@ class VistaRegistrarTarea(VistaBase):
 
         fila_de_botones = ttk.Frame(self)
         fila_de_botones.pack(fill="x", pady=16)
-        self._boton_guardar = ttk.Button(fila_de_botones, text="Guardar tarea", command=self._guardar)
+        self._boton_guardar = ttk.Button(fila_de_botones, text="Guardar tarea", style="Primario.TButton", command=self._guardar)
         self._boton_guardar.pack(side="left")
         ttk.Button(fila_de_botones, text="Limpiar formulario", command=self._limpiar_formulario).pack(
             side="left", padx=8
