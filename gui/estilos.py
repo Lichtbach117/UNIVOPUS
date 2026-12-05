@@ -212,6 +212,14 @@ def aplicar_tema(raiz: tkinter.Misc, nuevo_modo: str | None = None) -> None:
     estilo.configure("Dia.TLabel", background=c["superficie"], foreground=c["texto"], font=negrita)
     estilo.configure("DiaFuera.TLabel", background=c["superficie_alt"], foreground=c["apagado"])
     estilo.configure("DiaHoy.TLabel", background=c["superficie"], foreground=c["primario"], font=negrita)
+    estilo.configure("DiaCabecera.TFrame", background=c["superficie"])
+    estilo.configure("DiaCabeceraFuera.TFrame", background=c["superficie_alt"])
+    estilo.configure("DiaBoton.TLabel", background=c["superficie"], foreground=c["apagado"], font=(familia, 12, "bold"),
+                     padding=(6, 0), anchor="center")
+    estilo.configure("DiaBotonFuera.TLabel", background=c["superficie_alt"], foreground=c["apagado"],
+                     font=(familia, 12, "bold"), padding=(6, 0), anchor="center")
+    estilo.configure("DiaBotonActivo.TLabel", background=c["borde"], foreground=c["texto"],
+                     font=(familia, 12, "bold"), padding=(6, 0), anchor="center")
     estilo.configure("DiaMas.TLabel", background=c["superficie"], foreground=c["apagado"], font=(familia, 8))
     estilo.configure("DiaMasFuera.TLabel", background=c["superficie_alt"], foreground=c["apagado"], font=(familia, 8))
     estilo.configure("DiaCabecera.TLabel", background=c["fondo"], foreground=c["apagado"], font=negrita,

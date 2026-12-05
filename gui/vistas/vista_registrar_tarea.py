@@ -101,6 +101,19 @@ class VistaRegistrarTarea(VistaBase):
         self._selector_de_estado.set(NOMBRE_DE_CADA_ESTADO[tarea["estado"]])
         self._selector_de_dificultad.set(tarea["dificultad"])
 
+    def preparar_nueva(self, fecha_limite: str) -> None:
+        """Deja el formulario vacío para una tarea nueva, con la fecha límite ya escrita.
+
+        Se usa desde el botón «+» de cada día del calendario.
+
+        Args:
+            fecha_limite (str): fecha en formato AAAA-MM-DD.
+        """
+        self._limpiar_formulario()
+        self._entrada_de_la_fecha.delete(0, "end")
+        self._entrada_de_la_fecha.insert(0, fecha_limite)
+        self._entrada_del_titulo.focus_set()
+
     def _nombre_de_materia(self, materia_id: int) -> str:
         """Busca el nombre de una materia a partir de su id.
 

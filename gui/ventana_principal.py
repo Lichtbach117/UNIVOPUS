@@ -188,6 +188,15 @@ class VentanaPrincipal(tkinter.Tk):
         self.mostrar("registrar_tarea")
         self._pantallas["registrar_tarea"].preparar_edicion(tarea)
 
+    def nueva_tarea_en_fecha(self, fecha_limite: str) -> None:
+        """Abre la pantalla de registrar tarea con la fecha límite elegida (botón «+» del calendario).
+
+        Args:
+            fecha_limite (str): fecha en formato AAAA-MM-DD.
+        """
+        self.mostrar("registrar_tarea")
+        self._pantallas["registrar_tarea"].preparar_nueva(fecha_limite)
+
     # ------------------------------------------------------------------ navegador web
     def abrir_en_el_navegador(self, direccion: str) -> None:
         """Abre una dirección en el navegador predeterminado del sistema.

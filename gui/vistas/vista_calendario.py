@@ -1,7 +1,7 @@
 """Pantalla de calendario mensual con las tareas de cada día (función e)."""
 import calendar
+import tkinter
 from datetime import date
-
 from tkinter import ttk
 
 from gui.vistas.vista_base import VistaBase
@@ -12,6 +12,43 @@ NOMBRES_DE_LOS_MESES = (
 )
 NOMBRES_DE_LOS_DIAS = ("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom")
 TAREAS_VISIBLES_POR_DIA = 2
+
+
+class _Globo:
+    """Texto flotante pequeño que aparece al pasar el puntero sobre un widget (como el title de la web)."""
+
+    def __init__(self, widget: tkinter.Misc, texto: str):
+        """Asocia el texto al widget.
+
+        Args:
+            widget (tkinter.Misc): widget sobre el que se muestra el texto.
+            texto (str): contenido del globo.
+        """
+        self._widget = widget
+        self._texto = texto
+        self._ventana = None
+        widget.bind("<Enter>", self._mostrar, add="+")
+        widget.bind("<Leave>", self._ocultar, add="+")
+        widget.bind("<ButtonPress>", self._ocultar, add="+")
+        widget.bind("<Destroy>", self._ocultar, add="+")
+
+    def _mostrar(self, _evento=None) -> None:
+        """Dibuja el globo justo debajo del widget."""
+        if self._ventana is not None:
+            return
+        self._ventana = tkinter.Toplevel(self._widget)
+        self._ventana.wm_overrideredirect(True)
+        self._ventana.geometry(f"+{self._widget.winfo_rootx()}+{self._widget.winfo_rooty() + self._widget.winfo_height() + 4}")
+        tkinter.Label(
+            self._ventana, text=self._texto, background="#0b1120", foreground="#ffffff",
+            padx=8, pady=4, borderwidth=1, relief="solid",
+        ).pack()
+
+    def _ocultar(self, _evento=None) -> None:
+        """Quita el globo si está visible."""
+        if self._ventana is not None:
+            self._ventana.destroy()
+            self._ventana = None
 
 
 class VistaCalendario(VistaBase):
@@ -46,7 +83,9 @@ class VistaCalendario(VistaBase):
             ("ChipCompletada.TLabel", "Completada"), ("ChipVencida.TLabel", "Vencida"),
         ):
             ttk.Label(leyenda, text=texto, style=estilo).pack(side="left", padx=(0, 8))
-        ttk.Label(leyenda, text="Haz clic en una tarea para editarla.", style="Apagado.TLabel").pack(side="left", padx=8)
+        ttk.Label(
+            leyenda, text="Haz clic en una tarea para editarla o en «+» para crear una en ese día.", style="Apagado.TLabel"
+        ).pack(side="left", padx=8)
 
         self._cuadricula = ttk.Frame(self)
         self._cuadricula.pack(fill="both", expand=True)
@@ -87,6 +126,22 @@ class VistaCalendario(VistaBase):
             return "ChipProgreso.TLabel"
         return "ChipPendiente.TLabel"
 
+    def _crear_boton_de_nueva_tarea(self, cabecera_del_dia: ttk.Frame, fecha: date, fuera_del_mes: bool) -> None:
+        """Dibuja el botón «+» de un día: abre «Registrar tarea» con esa fecha ya escrita.
+
+        Args:
+            cabecera_del_dia (ttk.Frame): marco superior de la celda del día.
+            fecha (date): día al que pertenece el botón.
+            fuera_del_mes (bool): True si el día es de otro mes (se dibuja más apagado).
+        """
+        estilo_normal = "DiaBotonFuera.TLabel" if fuera_del_mes else "DiaBoton.TLabel"
+        boton = ttk.Label(cabecera_del_dia, text="+", style=estilo_normal, cursor="hand2")
+        boton.pack(side="right", padx=2)
+        boton.bind("<Enter>", lambda evento: boton.config(style="DiaBotonActivo.TLabel"), add="+")
+        boton.bind("<Leave>", lambda evento: boton.config(style=estilo_normal), add="+")
+        boton.bind("<Button-1>", lambda evento: self.ventana_principal.nueva_tarea_en_fecha(fecha.isoformat()))
+        _Globo(boton, f"Nueva tarea para {fecha:%d/%m/%Y}")
+
     def _dibujar_mes(self) -> None:
         """Dibuja la cuadrícula del mes: cabecera de días y una celda por fecha con sus tareas."""
         self._etiqueta_del_mes.config(text=f"{NOMBRES_DE_LOS_MESES[self._mes - 1]} {self._anio}")
@@ -112,7 +167,10 @@ class VistaCalendario(VistaBase):
             celda = ttk.Frame(self._cuadricula, style=f"{sufijo_del_marco}.TFrame", padding=2)
             celda.grid(row=fila + 1, column=columna, sticky="nsew")
             celda.pack_propagate(False)
-            ttk.Label(celda, text=str(fecha.day), style=f"{sufijo_de_la_etiqueta}.TLabel").pack(anchor="w", padx=3)
+            cabecera_del_dia = ttk.Frame(celda, style="DiaCabeceraFuera.TFrame" if fuera_del_mes else "DiaCabecera.TFrame")
+            cabecera_del_dia.pack(fill="x")
+            ttk.Label(cabecera_del_dia, text=str(fecha.day), style=f"{sufijo_de_la_etiqueta}.TLabel").pack(side="left", padx=3)
+            self._crear_boton_de_nueva_tarea(cabecera_del_dia, fecha, fuera_del_mes)
             tareas = self._tareas_por_fecha.get(fecha.isoformat(), [])
             for tarea in tareas[:TAREAS_VISIBLES_POR_DIA]:
                 titulo = tarea["titulo"] if len(tarea["titulo"]) <= 16 else tarea["titulo"][:15] + "…"
