@@ -20,6 +20,17 @@
   <dt>Información técnica</dt><dd>{{ materia.info_tecnica or '—' }}</dd>
 </dl>
 
+{% if calificacion %}
+<h2>Calificaciones</h2>
+<section class="resultado-mini resultado-{{ calificacion.estado }}">
+  <p>{{ calificacion.mensaje }}</p>
+  <div class="acciones">
+    <span class="suave">Acumulado: {{ calificacion.acumulado|num }} pts · Calificado: {{ calificacion.porcentaje_calificado|num }} % de {{ calificacion.porcentaje_evaluaciones|num }} %</span>
+    <a class="boton" href="{{ url_for('calificaciones.materia', materia_id=materia.id) }}">Abrir calculadora de notas</a>
+  </div>
+</section>
+{% endif %}
+
 <h2>Tareas de la materia</h2>
 {% if tareas %}
 <table>

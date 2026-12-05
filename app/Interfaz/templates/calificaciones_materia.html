@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block titulo %}Calificaciones · {{ materia.nombre }} · Univopus{% endblock %}
+{% block contenido %}
+<div class="barra-titulo">
+  <h1>Calificaciones · {{ materia.nombre }}</h1>
+  <div class="acciones">
+    <a class="suave-boton" href="{{ url_for('calificaciones.lista') }}">← Todas las materias</a>
+    <a class="suave-boton" href="{{ url_for('materias.detalle', materia_id=materia.id) }}">Ver materia</a>
+  </div>
+</div>
+
+{# ---------- Resultado: cuánto necesito en el parcial final ---------- #}
+<section class="resultado resultado-{{ resumen.estado }}">
+  <div class="resultado-cifra">
+    {% if resumen.estado == 'aprobada' %}
+      <strong>Aprobada</strong><span>nota mínima asegurada</span>
+    {% elif resumen.estado == 'imposible' %}
+      <strong>No alcanza</strong><span>ni con 50 en el final</span>
+    {% elif resumen.necesaria_en_final is not none %}
+      <strong>{{ resumen.necesaria_en_final|num }}</strong>
+      <span>necesitas en el parcial final (sobre 50){% if not resumen.completo %} · estimado{% endif %}</span>
+    {% else %}
+      <strong>?</strong><span>faltan notas</span>
+    {% endif %}
+  </div>
+  <div class="resultado-texto">
+    <h2>Parcial final (30 %)</h2>
+    <p>{{ resumen.mensaje }}</p>
+    {% for aviso in resumen.avisos %}<p class="suave">Aviso: {{ aviso }}</p>{% endfor %}
+  </div>
+</section>
+
+<section class="tarjetas">
+  <div class="tarjeta"><strong>{{ resumen.acumulado|num }}</strong><span>Puntos acumulados (se aprueba desde {{ resumen.nota_minima_redondeada|num }})</span></div>
+  <div class="tarjeta"><strong>{{ resumen.porcentaje_calificado|num }} %</strong><span>Calificado de {{ resumen.porcentaje_evaluaciones|num }} %</span></div>
+  <div class="tarjeta"><strong>{{ resumen.porcentaje_pendiente|num }} %</strong><span>Por calificar (sin contar el final)</span></div>
+  <div class="tarjeta"><strong>{{ resumen.minimo_posible|num }} – {{ resumen.maximo_posible|num }}</strong><span>Rango posible de tu definitiva</span></div>
+</section>
+
+{# ---------- Barra de pesos ---------- #}
+<h2>Distribución de porcentajes</h2>
+<div class="barra-pesos">
+  {% for e in evaluaciones %}
+  <div class="seg {{ 'calificada' if e.nota is not none else 'pendiente' }}"
+       data-ancho="{{ e.porcentaje }}" title="{{ e.nombre }} · {{ e.porcentaje|num }} %">{{ e.nombre }}</div>
+  {% endfor %}
+  {% if resumen.porcentaje_sin_registrar > 0 %}
+  <div class="seg libre" data-ancho="{{ resumen.porcentaje_sin_registrar }}"
+       title="Sin registrar: {{ resumen.porcentaje_sin_registrar|num }} %">Libre</div>
+  {% endif %}
+  <div class="seg final" data-ancho="{{ resumen.porcentaje_final }}" title="Parcial final · 30 %">Final</div>
+</div>
+<div class="leyenda">
+  <span><i class="c-calificada"></i>Con nota</span>
+  <span><i class="c-pendiente"></i>Sin nota</span>
+  <span><i class="c-libre"></i>Porcentaje sin registrar</span>
+  <span><i class="c-final"></i>Parcial final (fijo, 30 %)</span>
+</div>
+
+{# ---------- Evaluaciones ---------- #}
+<h2>Evaluaciones</h2>
+<table>
+  <thead><tr><th>Evaluación</th><th>Porcentaje</th><th>Nota (0–50)</th><th>Aporta</th><th></th></tr></thead>
+  <tbody>
+  {% for e in evaluaciones %}
+    <tr>
+      <td>{{ e.nombre }}</td>
+      <td>{{ e.porcentaje|num }} %</td>
+      <td>
+        <form method="post" class="nota-rapida" action="{{ url_for('calificaciones.nota', evaluacion_id=e.id) }}">
+          <input type="number" name="nota" min="0" max="50" step="any" placeholder="—"
+                 value="{{ e.nota if e.nota is not none else '' }}" aria-label="Nota de {{ e.nombre }}">
+          <button type="submit" class="suave-boton">Guardar</button>
+        </form>
+      </td>
+      <td>{% if e.nota is not none %}{{ (e.nota * e.porcentaje / 100)|round(2)|num }} pts{% else %}<span class="suave">—</span>{% endif %}</td>
+      <td>
+        <div class="acciones">
+          <a href="{{ url_for('calificaciones.editar', evaluacion_id=e.id) }}">Editar</a>
+          <form method="post" action="{{ url_for('calificaciones.eliminar', evaluacion_id=e.id) }}"
+                onsubmit="return confirm('¿Eliminar la evaluación «{{ e.nombre }}»?');">
+            <button type="submit" class="suave-boton">Eliminar</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="suave">Aún no hay evaluaciones. Agrega la primera con el formulario de abajo.</td></tr>
+  {% endfor %}
+    <tr class="fila-final">
+      <td>Parcial final</td>
+      <td>{{ resumen.porcentaje_final|num }} %</td>
+      <td>
+        {% if resumen.estado == 'aprobada' %}0 basta{% elif resumen.estado == 'imposible' %}No alcanza
+        {% elif resumen.necesaria_en_final is not none %}Necesitas {{ resumen.necesaria_en_final|num }}{% else %}—{% endif %}
+      </td>
+      <td>—</td>
+      <td><span class="suave">Fijo</span></td>
+    </tr>
+  </tbody>
+</table>
+
+{# ---------- Agregar evaluación ---------- #}
+<h2>Agregar evaluación</h2>
+{% if disponible > 0 %}
+<form method="post" action="{{ url_for('calificaciones.agregar', materia_id=materia.id) }}" class="formulario en-linea">
+  <label>Nombre
+    <input type="text" name="nombre" maxlength="80" placeholder="Ej.: Parcial 1, Quiz, Taller"
+           value="{{ datos.get('nombre', '') }}" required>
+  </label>
+  <label>Porcentaje (disponible: {{ disponible|num }} %)
+    <input type="number" name="porcentaje" min="0.01" max="{{ disponible }}" step="any"
+           value="{{ datos.get('porcentaje', '') }}" required>
+  </label>
+  <label>Nota (opcional)
+    <input type="number" name="nota" min="0" max="50" step="any" value="{{ datos.get('nota', '') }}">
+  </label>
+  <button type="submit">Agregar</button>
+</form>
+{% else %}
+<p class="suave">Ya repartiste el 70 % entre tus evaluaciones. Edita o elimina una para liberar porcentaje.</p>
+{% endif %}
+
+{# ---------- Escenarios ---------- #}
+{% if not resumen.completo %}
+<h2>¿Y si…? Escenarios para lo que falta</h2>
+<table>
+  <thead><tr><th>Escenario</th><th>Nota en lo que falta</th><th>Necesitas en el final</th></tr></thead>
+  <tbody>
+  {% for esc in resumen.escenarios %}
+    <tr>
+      <td>{{ esc.etiqueta }}</td>
+      <td>{{ esc.nota_en_lo_pendiente|num }}</td>
+      <td>
+        {% if esc.ya_aprobada %}Ya apruebas (0 basta)
+        {% elif not esc.alcanzable %}No alcanza{% else %}<strong>{{ esc.necesaria_en_final|num }}</strong>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{# ---------- Simulador ---------- #}
+<h2>Simulador del parcial final</h2>
+<section class="simulador" data-acumulado="{{ resumen.acumulado_proyectado if resumen.acumulado_proyectado is not none else '' }}"
+         data-aprobatoria="{{ resumen.nota_aprobatoria }}" data-minima="{{ resumen.nota_minima_redondeada }}" data-peso="{{ resumen.porcentaje_final / 100 }}"
+         data-completo="{{ 'si' if resumen.completo else 'no' }}">
+  <label for="sim-final">Si saco</label>
+  <input type="number" id="sim-final" min="0" max="50" step="any" placeholder="0–50">
+  <span>en el parcial final…</span>
+  <p id="sim-resultado" class="suave">Escribe una nota para ver tu definitiva.</p>
+</section>
+<script>
+  (function () {
+    var caja = document.querySelector(".simulador");
+    var entrada = document.getElementById("sim-final");
+    var salida = document.getElementById("sim-resultado");
+    var base = parseFloat(caja.dataset.acumulado);
+    var objetivo = parseFloat(caja.dataset.aprobatoria);   // 30
+    var minima = parseFloat(caja.dataset.minima);           // 29.5: desde aquí se redondea a 30
+    var peso = parseFloat(caja.dataset.peso);
+    entrada.addEventListener("input", function () {
+      salida.className = "suave";
+      if (isNaN(base)) { salida.textContent = "Registra al menos una nota para simular."; return; }
+      var x = parseFloat(entrada.value.replace(",", "."));
+      if (isNaN(x)) { salida.textContent = "Escribe una nota para ver tu definitiva."; return; }
+      if (x < 0 || x > 50) { salida.textContent = "La nota debe estar entre 0 y 50."; return; }
+      var exacto = base + x * peso;
+      var total = Math.round(exacto * 100) / 100;
+      var aprueba = exacto + 1e-9 >= minima;
+      var redondeo = aprueba && exacto < objetivo ? " (se redondea a " + objetivo + ")" : "";
+      var nota = caja.dataset.completo === "si" ? "Tu definitiva sería " : "Tu definitiva proyectada sería ";
+      salida.className = aprueba ? "ok-texto" : "mal-texto";
+      salida.textContent = nota + total + redondeo +
+        (aprueba ? ": apruebas." : ": no alcanzas (desde " + minima + " se redondea a " + objetivo + ").");
+    });
+  })();
+</script>
+{% endblock %}

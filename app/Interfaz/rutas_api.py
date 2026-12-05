@@ -32,13 +32,16 @@ def tarea_a_diccionario(tarea) -> dict:
     }
 
 
-def crear_blueprint(materias, tareas, monitor):
+def crear_blueprint(materias, tareas, monitor, notas=None, evaluaciones=None):
     """Crea el conjunto de rutas de la API, todas bajo el prefijo /api.
 
     Args:
         materias (MateriaServicio): servicio con las reglas de negocio de las materias.
         tareas (TareaServicio): servicio con las reglas de negocio de las tareas.
         monitor (MonitorTareas): monitor concurrente de alertas, para forzar una revisión.
+        notas (NotaServicio | None): servicio de apuntes; si se entrega se activan /api/notas.
+        evaluaciones (EvaluacionServicio | None): servicio de calificaciones; si se entrega se
+            activan /api/calificaciones y /api/evaluaciones.
 
     Returns:
         Blueprint: las rutas listas para registrarse en la aplicación.
@@ -254,5 +257,118 @@ def crear_blueprint(materias, tareas, monitor):
         """
         tareas.eliminar(tarea_id)
         return jsonify({"eliminada": True})
+
+    # ---------- notas (apuntes de texto) ----------
+    if notas is not None:
+        @blueprint_api.route("/notas", methods=["GET"])
+        def listar_notas():
+            """Entrega los apuntes, opcionalmente solo los de una materia (?materia=id).
+
+            Returns:
+                Response: JSON con la lista de apuntes.
+            """
+            materia_id = request.args.get("materia", type=int)
+            return jsonify([nota.a_dict() for nota in notas.listar(materia_id)])
+
+        @blueprint_api.route("/notas", methods=["POST"])
+        def crear_nota():
+            """Crea un apunte con los campos del JSON recibido.
+
+            Returns:
+                tuple: (JSON del apunte creado, código 201).
+            """
+            datos = leer_cuerpo_json()
+            nota = notas.crear(datos.get("titulo", ""), datos.get("contenido", ""), datos.get("materia_id"))
+            return jsonify(nota.a_dict()), 201
+
+        @blueprint_api.route("/notas/<int:nota_id>", methods=["PUT"])
+        def actualizar_nota(nota_id):
+            """Reemplaza el título, contenido y materia de un apunte.
+
+            Returns:
+                Response: JSON del apunte actualizado.
+            """
+            datos = leer_cuerpo_json()
+            nota = notas.actualizar(nota_id, datos.get("titulo", ""), datos.get("contenido", ""), datos.get("materia_id"))
+            return jsonify(nota.a_dict())
+
+        @blueprint_api.route("/notas/<int:nota_id>", methods=["DELETE"])
+        def eliminar_nota(nota_id):
+            """Elimina un apunte.
+
+            Returns:
+                Response: JSON {"eliminada": true}.
+            """
+            notas.eliminar(nota_id)
+            return jsonify({"eliminada": True})
+
+    # ---------- calificaciones (porcentajes y notas de cada materia) ----------
+    if evaluaciones is not None:
+        @blueprint_api.route("/calificaciones", methods=["GET"])
+        def listar_calificaciones():
+            """Entrega, por materia, el resumen de notas y lo que necesita en el parcial final.
+
+            Returns:
+                Response: JSON con una lista de {"materia": ..., "resumen": ...}.
+            """
+            return jsonify(evaluaciones.resumen_general())
+
+        @blueprint_api.route("/materias/<int:materia_id>/calificaciones", methods=["GET"])
+        def obtener_calificaciones(materia_id):
+            """Entrega las evaluaciones de una materia y el cálculo del parcial final.
+
+            Returns:
+                Response: JSON {"materia", "evaluaciones", "resumen"}.
+            """
+            return jsonify(evaluaciones.resumen_materia(materia_id))
+
+        @blueprint_api.route("/materias/<int:materia_id>/evaluaciones", methods=["POST"])
+        def crear_evaluacion(materia_id):
+            """Agrega una evaluación (nombre, porcentaje y nota opcional) a la materia.
+
+            Returns:
+                tuple: (JSON de la evaluación creada, código 201).
+
+            Raises:
+                ValidacionError: si algún dato no es válido o los porcentajes pasan de 70 % (400).
+            """
+            datos = leer_cuerpo_json()
+            evaluacion = evaluaciones.crear(
+                materia_id, datos.get("nombre", ""), datos.get("porcentaje", ""), datos.get("nota")
+            )
+            return jsonify(evaluacion.a_dict()), 201
+
+        @blueprint_api.route("/evaluaciones/<int:evaluacion_id>", methods=["PUT"])
+        def actualizar_evaluacion(evaluacion_id):
+            """Modifica el nombre, porcentaje y nota de una evaluación.
+
+            Returns:
+                Response: JSON de la evaluación actualizada.
+            """
+            datos = leer_cuerpo_json()
+            evaluacion = evaluaciones.actualizar(
+                evaluacion_id, datos.get("nombre", ""), datos.get("porcentaje", ""), datos.get("nota")
+            )
+            return jsonify(evaluacion.a_dict())
+
+        @blueprint_api.route("/evaluaciones/<int:evaluacion_id>/nota", methods=["POST"])
+        def cambiar_nota_evaluacion(evaluacion_id):
+            """Cambia solo la nota de una evaluación (null o vacío = sin calificar).
+
+            Returns:
+                Response: JSON de la evaluación actualizada.
+            """
+            nota = leer_cuerpo_json().get("nota")
+            return jsonify(evaluaciones.cambiar_nota(evaluacion_id, nota).a_dict())
+
+        @blueprint_api.route("/evaluaciones/<int:evaluacion_id>", methods=["DELETE"])
+        def eliminar_evaluacion(evaluacion_id):
+            """Elimina una evaluación.
+
+            Returns:
+                Response: JSON {"eliminada": true}.
+            """
+            evaluaciones.eliminar(evaluacion_id)
+            return jsonify({"eliminada": True})
 
     return blueprint_api

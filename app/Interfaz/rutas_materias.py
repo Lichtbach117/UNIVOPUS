@@ -4,13 +4,15 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from app.errores import ErrorNegocio
 
 
-def crear_blueprint(materias, tareas, monitor = None):
+def crear_blueprint(materias, tareas, monitor = None, evaluaciones = None):
     """Crea el conjunto de rutas de las materias.
 
     Args:
         materias (MateriaServicio): servicio con las reglas de negocio de las materias.
         tareas (TareaServicio): servicio de tareas, para listar las tareas de cada materia.
         monitor (MonitorTareas | None): monitor concurrente a refrescar tras mutaciones.
+        evaluaciones (EvaluacionServicio | None): servicio de calificaciones, para mostrar en el
+            detalle de la materia cuánto necesita en el parcial final.
 
     Returns:
         Blueprint: las rutas listas para registrarse en la aplicación.
@@ -81,8 +83,12 @@ def crear_blueprint(materias, tareas, monitor = None):
             MateriaNoEncontrada: si no existe (la aplicación la convierte en un aviso).
         """
         materia = materias.obtener(materia_id)
+        calificacion = None
+        if evaluaciones is not None:
+            calificacion = evaluaciones.resumen_materia(materia_id)["resumen"]
         return render_template("materia_detalle.html", materia=materia,
-                               tareas=tareas.listar(materia_id=materia_id))
+                               tareas=tareas.listar(materia_id=materia_id),
+                               calificacion=calificacion)
 
     @bp.route("/<int:materia_id>/editar", methods=["GET", "POST"])
     def editar(materia_id):

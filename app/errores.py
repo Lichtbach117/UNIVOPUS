@@ -31,3 +31,7 @@ class ErrorPersistencia(Exception):
 
 class NotaNoEncontrada(NoEncontrado):
     """Se lanza cuando se busca una nota que no existe en el JSON de notas."""
+
+
+class EvaluacionNoEncontrada(NoEncontrado):
+    """Se lanza cuando se busca una evaluación (porcentaje y nota) que no existe en el JSON."""

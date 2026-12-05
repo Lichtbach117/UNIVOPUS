@@ -10,16 +10,19 @@ class MateriaServicio:
     antes de guardarlos y mantiene coherentes el JSON de materias y la base de tareas.
     """
 
-    def __init__(self, repo_materias, repo_tareas):
+    def __init__(self, repo_materias, repo_tareas, repo_evaluaciones=None):
         """Guarda los repositorios que necesita el servicio.
 
         Args:
             repo_materias (MateriaRepositorio): repositorio que guarda las materias en JSON.
             repo_tareas (TareaRepositorio): repositorio de tareas; se usa para borrar las
                 tareas de una materia cuando esta se elimina.
+            repo_evaluaciones (EvaluacionRepositorio | None): repositorio de evaluaciones
+                (porcentajes y notas); si se entrega, sus registros se borran junto con la materia.
         """
         self._materias = repo_materias
         self._tareas = repo_tareas
+        self._evaluaciones = repo_evaluaciones
 
     def listar(self) -> list[Materia]:
         """Entrega todas las materias ordenadas alfabéticamente.
@@ -78,6 +81,8 @@ class MateriaServicio:
         self._validar_nombre_unico(materia.nombre)
         ids_validos = {m.id for m in self._materias.listar() if m.id is not None}
         self._tareas.eliminar_huerfanas(ids_validos)
+        if self._evaluaciones is not None:
+            self._evaluaciones.eliminar_huerfanas(ids_validos)
         return self._materias.crear(materia)
 
     def actualizar(self, materia_id, nombre, creditos=0, info_tecnica="",
@@ -120,6 +125,8 @@ class MateriaServicio:
         """
         self.obtener(materia_id)
         borradas = self._tareas.eliminar_por_materia(materia_id)
+        if self._evaluaciones is not None:
+            self._evaluaciones.eliminar_por_materia(materia_id)
         self._materias.eliminar(materia_id)
         return borradas
 

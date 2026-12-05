@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} · Univopus{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }} · {{ materia.nombre }}</h1>
+<form method="post" class="formulario">
+  <label>Nombre
+    <input type="text" name="nombre" maxlength="80" value="{{ datos.get('nombre', '') }}" required>
+  </label>
+  <label>Porcentaje (máximo disponible: {{ disponible|num }} %)
+    <input type="number" name="porcentaje" min="0.01" max="{{ disponible }}" step="any"
+           value="{{ datos.get('porcentaje', '') }}" required>
+  </label>
+  <label>Nota (0 a 50, vacío si aún no la tienes)
+    <input type="number" name="nota" min="0" max="50" step="any"
+           value="{{ datos.get('nota', '') if datos.get('nota') is not none else '' }}">
+  </label>
+  <div class="acciones">
+    <button type="submit">Guardar</button>
+    <a href="{{ url_for('calificaciones.materia', materia_id=materia.id) }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

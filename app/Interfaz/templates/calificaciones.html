@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Calificaciones · Univopus{% endblock %}
+{% block contenido %}
+<div class="barra-titulo">
+  <h1>Calificaciones</h1>
+</div>
+<p class="suave">
+  Registra los porcentajes y las notas (de 0 a 50) de cada materia. El parcial final siempre vale
+  <strong>30 %</strong>; aquí ves cuánto necesitas sacar en él para aprobar (la definitiva se redondea: desde 29.5 cuenta como 30).
+</p>
+
+{% if tarjetas %}
+<div class="grid-calificaciones">
+  {% for t in tarjetas %}
+  {% set r = t.resumen %}
+  <article class="materia-nota estado-{{ r.estado }}">
+    <div class="barra-titulo">
+      <h2><a href="{{ url_for('calificaciones.materia', materia_id=t.materia.id) }}">{{ t.materia.nombre }}</a></h2>
+      <span class="etiqueta estado-{{ r.estado }}">
+        {% if r.estado == 'aprobada' %}Aprobada
+        {% elif r.estado == 'imposible' %}No alcanza
+        {% elif r.estado == 'necesita' %}Final: {{ r.necesaria_en_final|num }}
+        {% elif r.estado == 'en_curso' %}En curso
+        {% else %}Sin notas{% endif %}
+      </span>
+    </div>
+    <div class="progreso" title="{{ r.porcentaje_calificado|num }} % calificado de {{ r.porcentaje_evaluaciones|num }} %">
+      <div data-ancho="{{ (r.porcentaje_calificado / r.porcentaje_evaluaciones * 100)|round(1) }}"></div>
+    </div>
+    <span class="suave">
+      Acumulado: <strong>{{ r.acumulado|num }}</strong> pts ·
+      Calificado: {{ r.porcentaje_calificado|num }} % de {{ r.porcentaje_evaluaciones|num }} % ·
+      {{ r.total_evaluaciones }} evaluación(es)
+    </span>
+    <p>{{ r.mensaje }}</p>
+    <div class="acciones">
+      <a class="boton" href="{{ url_for('calificaciones.materia', materia_id=t.materia.id) }}">Abrir calculadora</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="suave">Todavía no hay materias. <a href="{{ url_for('materias.nueva') }}">Cree la primera</a> para registrar sus notas.</p>
+{% endif %}
+{% endblock %}

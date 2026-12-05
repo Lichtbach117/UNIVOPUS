@@ -19,13 +19,14 @@
     <a class="marca" href="{{ url_for('inicio.index') }}">Univopus</a>
     <p class="subtitulo">funciones</p>
     <nav>
-      <a class="item{% if request.endpoint == 'inicio.index' %} activo{% endif %}" href="{{ url_for('inicio.index') }}"></span>Inicio</a>
-      <a class="item{% if request.endpoint in ('tareas.nueva', 'tareas.editar') %} activo{% endif %}" href="{{ url_for('tareas.nueva') }}"></span>Registrar tarea</a>
-      <a class="item{% if request.endpoint == 'tareas.estado' %} activo{% endif %}" href="{{ url_for('tareas.estado') }}"></span>Administrar estado</a>
-      <a class="item{% if request.endpoint and request.endpoint.startswith('materias.') %} activo{% endif %}" href="{{ url_for('materias.lista') }}"></span>Materias</a>
-      <a class="item{% if request.endpoint and request.endpoint.startswith('calendario.') %} activo{% endif %}" href="{{ url_for('calendario.vista') }}"></span>Calendario</a>
-      <a class="item{% if request.endpoint and request.endpoint.startswith('notas.') %} activo{% endif %}" href="{{ url_for('notas.lista') }}"></span>Notas</a>
-      <a class="item{% if request.endpoint and request.endpoint.startswith('descargas.') %} activo{% endif %}" href="{{ url_for('descargas.vista') }}"></span>Descargas</a>
+      <a class="item{% if request.endpoint == 'inicio.index' %} activo{% endif %}" href="{{ url_for('inicio.index') }}">Inicio</a>
+      <a class="item{% if request.endpoint in ('tareas.nueva', 'tareas.editar') %} activo{% endif %}" href="{{ url_for('tareas.nueva') }}">Registrar tarea</a>
+      <a class="item{% if request.endpoint == 'tareas.estado' %} activo{% endif %}" href="{{ url_for('tareas.estado') }}">Administrar estado</a>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('materias.') %} activo{% endif %}" href="{{ url_for('materias.lista') }}">Materias</a>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('calendario.') %} activo{% endif %}" href="{{ url_for('calendario.vista') }}">Calendario</a>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('notas.') %} activo{% endif %}" href="{{ url_for('notas.lista') }}">Notas</a>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('calificaciones.') %} activo{% endif %}" href="{{ url_for('calificaciones.lista') }}">Calificaciones</a>
+      <a class="item{% if request.endpoint and request.endpoint.startswith('descargas.') %} activo{% endif %}" href="{{ url_for('descargas.vista') }}">Descargas</a>
     </nav>
     <button type="button" id="btn-tema" class="boton-tema">Modo oscuro</button>
   </aside>
@@ -58,6 +59,12 @@
       });
       actualizarEtiqueta();
     })();
+  </script>
+  <script>
+    // Anchos de las barras de porcentajes (data-ancho en %), así no hay código Jinja dentro de style="".
+    document.querySelectorAll("[data-ancho]").forEach(function (elemento) {
+      elemento.style.width = elemento.dataset.ancho + "%";
+    });
   </script>
 </body>
 </html>
